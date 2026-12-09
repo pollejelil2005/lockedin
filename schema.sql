@@ -120,3 +120,11 @@ alter table public.posts add column if not exists thumb_path text;
 create policy "own folder update" on storage.objects for update to authenticated
   using (bucket_id = 'videos' and (storage.foldername(name))[1] = auth.uid()::text)
   with check (bucket_id = 'videos' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- v3: saved sessions can be posted for 24 hours after they're made.
+revoke update on public.posts from authenticated;
+grant update (posted, caption) on public.posts to authenticated;
+drop policy if exists "own posts update" on public.posts;
+create policy "own posts update" on public.posts for update to authenticated
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid() and (posted = false or created_at > now() - interval '24 hours'));

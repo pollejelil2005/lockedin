@@ -314,7 +314,8 @@ textarea.inp{height:86px;padding:12px 14px;resize:vertical}
  <video class="prev" id="vidPrev" muted loop playsinline></video>
  <label class="pick"><svg class="i"><use href="#i-video"/></svg><span id="vidLbl">Add a video</span><input type="file" accept="video/*" id="vidFile"></label>
  <div class="field"><label for="capIn">Caption</label><input class="inp" id="capIn" maxlength="90" placeholder="What did you get done?"></div>
- <div class="btns"><button class="cta" id="postBtn">Post session</button><button class="cta ghost" id="saveBtn">Save without posting</button></div>
+ <div class="btns"><button class="cta" id="postBtn">Post session</button><button class="cta ghost" id="saveBtn">Save for later</button></div>
+ <p class="small muted" style="text-align:center;margin:10px 0 0">Saved sessions can be posted from your Account for 24 hours.</p>
 </div></div>
 
 <div class="scrim" id="editScrim" role="dialog" aria-modal="true" aria-labelledby="editT"><div class="sheet">
@@ -339,6 +340,7 @@ textarea.inp{height:86px;padding:12px 14px;resize:vertical}
  <div id="viewMedia"></div>
  <div class="sum" id="viewSum"></div>
  <p id="viewCap" style="margin:0"></p>
+ <div id="viewAct"></div>
 </div></div>
 <div class="scrim" id="askScrim" role="dialog" aria-modal="true" aria-labelledby="askT"><div class="sheet">
  <h3 id="askT" style="font-size:22px;margin-bottom:6px">End early?</h3>
@@ -527,7 +529,7 @@ function renderProfile(){
  $('#pWeek').innerHTML=s.by.map(d=>`<div><i class="${d.m?'':'z'}" style="height:${Math.max(4,d.m/mx*100)}%"></i>${esc(d.l)}</div>`).join('');
  $('#pGrid').innerHTML=s.mine.length?s.mine.map(p=>{const v=pubUrl(p.video_path),th=pubUrl(p.thumb_path),im=pubUrl(p.proof_path);
   const media=v?`<video src="${esc(v)}${th?'':'#t=0.1'}"${th?` poster="${esc(th)}"`:''} muted loop playsinline preload="metadata"></video><i class="pl">${ic('play')}</i>`:im?`<img src="${esc(im)}" alt="">`:fmtH(p.minutes);
-  return `<button class="g${v||im?'':' nov'}" data-pv="${esc(p.id)}" aria-label="Open your ${esc(fmtH(p.minutes))} ${esc(p.subject)} session">${media}<span>${fmtH(p.minutes)}${p.verified?'':' · missed'}${p.posted?'':' · saved'}</span></button>`}).join(''):`<p class="muted" style="padding:6px 14px 0">Your sessions show up here. Tap Lock in to start one.</p>`;
+  return `<button class="g${v||im?'':' nov'}" data-pv="${esc(p.id)}" aria-label="Open your ${esc(fmtH(p.minutes))} ${esc(p.subject)} session">${media}<span>${fmtH(p.minutes)}${p.verified?'':' · missed'}${p.posted?'':leftToPost(p)>0?` · ${Math.ceil(leftToPost(p)/36e5)}h to post`:' · saved'}</span></button>`}).join(''):`<p class="muted" style="padding:6px 14px 0">Your sessions show up here. Tap Lock in to start one.</p>`;
  document.querySelectorAll('#pGrid video').forEach(el=>vis.observe(el));
 }
 function renderAll(){top();renderFeed();renderRanks();renderPeople();renderProfile();renderGoals();if(S.rk==='groups')renderGroups()}
@@ -602,8 +604,23 @@ function openView(id){
  $('#viewMedia').innerHTML=v?`<video class="vw" src="${esc(v)}"${th?` poster="${esc(th)}"`:''} controls playsinline autoplay muted loop></video>`:im?`<img class="vw" src="${esc(im)}" alt="Check-in photo">`:`<div class="vw none">No video for this session</div>`;
  const d=new Date(p.started_at);
  $('#viewSum').innerHTML=`<div><b>${fmtH(p.minutes)}</b><span>Locked in</span></div><div><b style="color:${p.verified?'var(--ok)':'var(--hot)'}">${p.filmed?'Filmed':p.verified?'Passed':'Missed'}</b><span>Proof</span></div><div><b>${d.toLocaleDateString(undefined,{month:'short',day:'numeric'})}</b><span>${mine?(p.posted?'Posted':'Saved only'):d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</span></div>`;
- $('#viewCap').textContent=p.caption||'';$('#viewCap').hidden=!p.caption;
+ const left=leftToPost(p),canPost=mine&&!p.posted&&left>0;
+ $('#viewCap').textContent=p.caption||'';$('#viewCap').hidden=!p.caption||canPost;
+ $('#viewAct').innerHTML=canPost?`<div class="field" style="margin-top:4px"><label for="viewCapIn">Caption</label><input class="inp" id="viewCapIn" maxlength="90" placeholder="What did you get done?" value="${esc(p.caption||'')}"></div><div class="btns"><button class="cta" id="viewPost" data-post="${esc(p.id)}">Post to feed</button></div><p class="small muted" style="text-align:center;margin:10px 0 0">You can post this for ${fmtLeft(left)} more.</p>`
+  :mine&&!p.posted?`<p class="small muted" style="margin:6px 0 0">It's been over 24 hours, so this one can't be posted. It stays on your account.</p>`:'';
  openS('#viewScrim');const vv=$('#viewMedia video');if(vv)vv.play().catch(()=>{});
+}
+const POST_WINDOW=864e5,madeAt=p=>Date.parse(p.created_at||p.started_at)||0,leftToPost=p=>madeAt(p)+POST_WINDOW-Date.now();
+const fmtLeft=ms=>{const m=Math.max(1,Math.ceil(ms/60000));return m>=60?`${Math.floor(m/60)}h ${String(m%60).padStart(2,'0')}m`:`${m}m`};
+async function postLater(id){
+ const p=S.posts.find(x=>x.id===id);if(!p)return;
+ if(leftToPost(p)<=0)return toast('It\'s been over 24 hours, so this one can\'t be posted.',3500);
+ const b=$('#viewPost');b.disabled=true;b.textContent='Posting…';
+ const cap=($('#viewCapIn')?.value||'').trim();
+ const {data,error}=await sb.from('posts').update({posted:true,caption:cap}).eq('id',id).select('id');
+ b.disabled=false;b.textContent='Post to feed';
+ if(error||!data?.length)return toast(leftToPost(p)<=0?'It\'s been over 24 hours, so this one can\'t be posted.':'Couldn\'t post. Try again.',3500);
+ closeView();await loadAll();S.feed='following';$('#fFollow').setAttribute('aria-pressed','true');$('#fDisc').setAttribute('aria-pressed','false');renderFeed();toast('Posted to your feed.');
 }
 function closeView(){const vv=$('#viewMedia video');if(vv){vv.pause();vv.removeAttribute('src');vv.load()}$('#viewMedia').innerHTML='';closeS('#viewScrim')}
 async function finish(){
@@ -640,6 +657,7 @@ $('#fFollow').onclick=()=>{S.feed='following';$('#fFollow').setAttribute('aria-p
 $('#fDisc').onclick=()=>{S.feed='discover';$('#fDisc').setAttribute('aria-pressed','true');$('#fFollow').setAttribute('aria-pressed','false');renderFeed()};
 $('#refresh').onclick=()=>loadAll().then(()=>toast('Feed updated.')).catch(()=>toast('Couldn\'t refresh.'));
 document.addEventListener('click',async e=>{
+ if(e.target.closest('#viewPost')){postLater($('#viewPost').dataset.post);return}
  const pv=e.target.closest('[data-pv]');if(pv){openView(pv.dataset.pv);return}
  const og=e.target.closest('[data-og]');if(og){S.og=og.dataset.og;renderGroups();scrollTo(0,0);return}
  const id=e.target.closest('button')?.id;

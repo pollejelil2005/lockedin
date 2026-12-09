@@ -121,6 +121,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .cap{padding:0 14px 14px}.cap b{font-weight:600}
 .empty{background:var(--card);border:1px dashed var(--line);border-radius:22px;padding:26px 20px;text-align:center;margin-bottom:16px}.empty h3{font-size:19px;margin-bottom:6px}
 .note{font-size:12px;color:var(--mute);margin:2px 2px 12px}
+.media .novm{position:absolute;inset:0;background:linear-gradient(160deg,var(--brand2),var(--card2))}
 .rowh{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px}.rowh b{font-size:13px;font-weight:600}
 .ib{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:var(--mute)}.ib svg{width:19px;height:19px}
 </style>
@@ -129,7 +130,6 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
  <div class="rowh"><b>Locked in now</b><button class="ib" id="refresh" aria-label="Refresh feed"><svg class="i"><use href="#i-refresh"/></svg></button></div>
  <div class="live" id="liveRow"></div>
  <div id="feed"></div>
- <p class="note" id="sampleNote">Sample people (marked sample) fill the feed until your friends join.</p>
 </section>
 
 <style>
@@ -371,19 +371,13 @@ const toast=(t,ms=2600)=>{const el=$('#toast');el.textContent=t;el.classList.add
 const openS=id=>$(id).classList.add('on'),closeS=id=>$(id).classList.remove('on');
 
 /* Sample people (made up) so the feed has life before friends join. */
-const SAMPLE=[
- {id:'s1',name:'Maya Chen',handle:'mayastudies',subj:'Organic Chem',min:134,ago:18,resp:212,streak:41,wk:21.5,cap:'Mechanisms finally clicking',pal:0,live:1},
- {id:'s2',name:'Jordan Ellis',handle:'jordanlocks',subj:'Business Math Ch. 7',min:95,ago:55,resp:88,streak:12,wk:9.2,cap:'Annuities are not that bad actually',pal:1,live:1},
- {id:'s3',name:'Priya Nair',handle:'priya.n',subj:'MCAT CARS',min:180,ago:130,resp:341,streak:63,wk:27.4,cap:'3 hour block. No phone. Locked.',pal:2},
- {id:'s4',name:'Theo Martin',handle:'theo_m',subj:'Microeconomics',min:62,ago:210,resp:40,streak:5,wk:4.1,cap:'Elasticity flashcards round 2',pal:3,live:1},
- {id:'s5',name:'Aaliyah Brooks',handle:'aaliyahb',subj:'Business Law',min:118,ago:320,resp:156,streak:28,wk:14.8,cap:'Contract law case briefs done',pal:4},
- {id:'s6',name:'Sam Okafor',handle:'samcodes',subj:'Python + DSA',min:150,ago:470,resp:97,streak:19,wk:16.3,cap:'Leetcode until the lamp died',pal:5}];
+const SAMPLE=[];
 const isS=id=>SAMPLE.some(s=>s.id===id);
 
 /* ---------- state ---------- */
 const CFG=window.LOCKEDIN_CONFIG||{};
 let sb=null;
-const S={uid:null,me:{name:'You',handle:'you',bio:'',goal:120},profiles:new Map(),posts:[],follows:new Set(),sf:new Set(LS.get('sf',['s1','s3','s5'])),resp:new Set(),rc:new Map(),sresp:LS.get('sresp',{}),groups:[],members:new Map(),feed:'following',rk:'mine',og:null,active:LS.get('active',null),goal:45,cam:LS.get('cam',true)};
+const S={uid:null,me:{name:'You',handle:'you',bio:'',goal:120},profiles:new Map(),posts:[],follows:new Set(),sf:new Set(),resp:new Set(),rc:new Map(),sresp:LS.get('sresp',{}),groups:[],members:new Map(),feed:'following',rk:'mine',og:null,active:LS.get('active',null),goal:45,cam:LS.get('cam',true)};
 const pubUrl=p=>p?`${CFG.url}/storage/v1/object/public/videos/${p.split('/').map(encodeURIComponent).join('/')}`:null;
 const nameOf=id=>isS(id)?SAMPLE.find(s=>s.id===id).name:(S.profiles.get(id)?.name||'Someone');
 function wk(id){if(isS(id))return SAMPLE.find(s=>s.id===id).wk;const now=Date.now();return S.posts.filter(p=>p.user_id===id&&p.verified&&now-Date.parse(p.started_at)<WEEK).reduce((a,p)=>a+p.minutes,0)/60}
@@ -426,7 +420,7 @@ function cardHTML(p){
  const t=tierOf(wk(uid)),fol=smp?S.sf.has(p.id):S.follows.has(uid);
  const on=smp?!!S.sresp[p.id]:S.resp.has(p.id),cnt=smp?p.resp+(on?1:0):(S.rc.get(p.id)||0);
  const vid=pubUrl(p.video_path),img=pubUrl(p.proof_path),min=smp?p.min:p.minutes;
- const media=smp?`<canvas data-s="${esc(p.id)}"></canvas>`:vid?`<video src="${esc(vid)}${p.thumb_path?'':'#t=0.1'}"${p.thumb_path?` poster="${esc(pubUrl(p.thumb_path))}"`:''} muted loop playsinline preload="metadata" data-pv="${esc(p.id)}"></video>`:img?`<img src="${esc(img)}" alt="Check-in photo">`:`<canvas data-pal="${(Date.parse(p.started_at)||0)%6}"></canvas>`;
+ const media=smp?`<canvas data-s="${esc(p.id)}"></canvas>`:vid?`<video src="${esc(vid)}${p.thumb_path?'':'#t=0.1'}"${p.thumb_path?` poster="${esc(pubUrl(p.thumb_path))}"`:''} muted loop playsinline preload="metadata" data-pv="${esc(p.id)}"></video>`:img?`<img src="${esc(img)}" alt="Check-in photo">`:`<div class="novm"></div>`;
  const tag=p.filmed?`<span class="tag l ok">${ic('video')}Filmed</span>`:p.verified===false?`<span class="tag l miss">${ic('x')}Missed check-in</span>`:`<span class="tag l ok">${ic('check')}Verified</span>`;
  return `<article class="post"><div class="ph">${av(name)}<div class="who"><b>${esc(name)} <span class="chip" style="--c:${t.c}">${esc(t.n)}</span>${smp?' <span class="small muted">sample</span>':''}</b><span class="small muted">@${esc(handle)} · ${ago(Date.now()-p.ts)}</span></div>${me?'':`<button class="fbtn${fol?' on':''}" data-f="${esc(uid)}">${fol?'Following':'Follow'}</button>`}</div>
  <div class="media">${media}${tag}<span class="tag r" data-speed>${smp?'x16':''}</span><div class="ov"><div class="big num" data-clock="${min*60}">${fmtH(min)}</div><div class="sub">${esc(smp?p.subj:p.subject)}</div></div></div>
@@ -435,7 +429,7 @@ function cardHTML(p){
 }
 function renderFeed(){
  const items=feedItems();
- $('#liveRow').innerHTML=(S.active?`<div class="p">${av(S.me.name)}You</div>`:'')+SAMPLE.filter(p=>p.live).map(p=>`<div class="p">${av(p.name)}${esc(p.name.split(' ')[0])}</div>`).join('');
+ $('#liveRow').innerHTML=S.active?`<div class="p">${av(S.me.name)}You</div>`:`<p class="muted small" style="margin:0">Nobody's locked in right now.</p>`;
  $('#feed').innerHTML=items.length?items.map(cardHTML).join(''):`<div class="empty"><h3>Nobody here yet</h3><p class="muted" style="margin:0">Follow people from Discover or Friends, or lock in and post your first session.</p></div>`;
  hookMedia();
 }

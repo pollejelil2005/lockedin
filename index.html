@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Locked In</title>
+<meta name="description" content="Locked In: study with proof. Film your study session, keep your streak, climb the ranks and race your friends.">
+<meta name="theme-color" content="#0B0C10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Locked In">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233B5BFF'/%3E%3Crect x='18' y='29' width='28' height='22' rx='5' fill='none' stroke='white' stroke-width='4.5'/%3E%3Cpath d='M24 29v-6a8 8 0 0 1 16 0v6' fill='none' stroke='white' stroke-width='4.5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a shipped consumer app, confident and calm: a focus app with a social feed.
+   IDEA: a library carrel at night: one lamp, one lock, a streak you protect, a camera that keeps you honest.
+   PICTURE: the feed of sped-up study time-lapses; the live camera with a running clock when you lock in.
+   COLOUR and TYPE: cobalt brand, coral for live and recording, tier metals for ranks; Sora numbers, Inter text.
+   LAYOUT: phone column (max 480px), top bar, scrolling view, bottom tab bar with a raised Lock In button. */
+:root{color-scheme:dark;--bg:#0B0C10;--card:#15171E;--card2:#1C1F28;--ink:#F1F2F6;--mute:#8E95A4;--line:#252832;--brand:#3B5BFF;--brand2:#1A2252;--hot:#FF5A4E;--ok:#35D39A;--safeB:env(safe-area-inset-bottom,0px);--safeT:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.num{font-family:Sora,Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:10px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{max-width:480px;margin:0 auto;min-height:100dvh;position:relative}
+.muted{color:var(--mute)}.small{font-size:13px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+ <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></symbol>
+ <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/></symbol>
+ <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></symbol>
+ <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+ <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.8 7-6.8 0-3.6-2.4-5.6-3.9-8.2-.4 2-1.3 3.2-2.6 3.7.4-3.3-.9-6.4-3.5-8.7.2 3.7-2 5.6-3.4 7.6A7.6 7.6 0 0 0 5 15.2C5 19.2 8 22 12 22z"/></symbol>
+ <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+ <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+ <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="m16 10 5-3v10l-5-3"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+ <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></symbol>
+ <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+ <symbol id="i-out" viewBox="0 0 24 24"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10"/></symbol>
+ <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
+</svg>
+<div class="app" id="app">
+
+<style>
+.auth{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:calc(30px + var(--safeT)) 22px calc(30px + var(--safeB))}
+.auth .logo{width:64px;height:64px;border-radius:20px;background:var(--brand);color:#fff;display:grid;place-items:center;margin-bottom:22px;box-shadow:0 16px 40px -14px var(--brand)}
+.auth .logo svg{width:36px;height:36px;stroke-width:2.3}
+.auth h1{font-size:40px;margin-bottom:8px}.auth h1 span{color:var(--brand)}
+.auth p.lead{color:var(--mute);margin:0 0 26px;font-size:16px}
+.err{color:var(--hot);font-size:14px;min-height:20px;margin:4px 0 10px}
+.switch{margin-top:14px;text-align:center;color:var(--mute)}.switch button{color:var(--brand);font-weight:600;min-height:44px}
+</style>
+<section class="auth" id="authView" hidden>
+ <div class="logo"><svg class="i"><use href="#i-lock"/></svg></div>
+ <h1>Study with <span>proof.</span></h1>
+ <p class="lead">Film your session, keep your streak, and race your friends to the top rank.</p>
+ <form id="authForm" novalidate>
+  <div class="field" id="nameField"><label for="aName">Your name</label><input class="inp" id="aName" autocomplete="name" maxlength="30"></div>
+  <div class="field"><label for="aEmail">Email</label><input class="inp" id="aEmail" type="email" autocomplete="email" inputmode="email"></div>
+  <div class="field"><label for="aPass">Password</label><input class="inp" id="aPass" type="password" autocomplete="new-password" minlength="6"></div>
+  <p class="err" id="aErr" role="alert"></p>
+  <button class="cta" id="aBtn" type="submit">Create account</button>
+ </form>
+ <div class="switch" id="aSwitch"><span id="aSwT">Already have an account?</span> <button id="aSwB" type="button">Log in</button></div>
+</section>
+<section class="auth" id="setupView" hidden>
+ <div class="logo"><svg class="i"><use href="#i-lock"/></svg></div>
+ <h1>Almost there</h1>
+ <p class="lead">This copy of Locked In isn't connected to its database yet.</p>
+</section>
+
+<style>
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:calc(10px + var(--safeT)) 16px 10px;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:8px;font:800 21px/1 Sora,sans-serif;letter-spacing:-.04em;margin-right:auto}
+.brand .lk{width:30px;height:30px;border-radius:10px;background:var(--brand);color:#fff;display:grid;place-items:center}.brand .lk svg{width:18px;height:18px;stroke-width:2.3}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:14px}
+.pill svg{width:17px;height:17px}.pill.fire svg{color:var(--hot)}
+.view{display:none;padding:4px 16px calc(110px + var(--safeB))}.view.on{display:block}
+</style>
+<div id="shell" hidden>
+<header class="top">
+ <div class="brand"><span class="lk"><svg class="i"><use href="#i-lock"/></svg></span>locked in</div>
+ <span class="pill fire" title="Day streak"><svg class="i"><use href="#i-flame"/></svg><span id="topStreak">0</span></span>
+ <span class="pill" id="topRank" title="Your rank this week">Bronze</span>
+</header>
+
+<style>
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card2);border-radius:14px;padding:4px;margin:6px 0 14px}
+.seg button{height:38px;border-radius:11px;font-weight:600;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.25)}
+.live{display:flex;gap:14px;overflow-x:auto;padding:2px 2px 14px;scrollbar-width:none}.live::-webkit-scrollbar{display:none}
+.live .p{flex:none;width:64px;text-align:center;font-size:12px;color:var(--mute)}
+.av{--a:#3B5BFF;--b:#9b5bff;width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b));color:#fff;display:grid;place-items:center;font:700 14px/1 Sora,sans-serif;flex:none}
+.live .av{width:58px;height:58px;font-size:18px;margin:0 auto 5px;outline:2.5px solid var(--hot);outline-offset:2.5px;animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{50%{outline-color:transparent}}
+.post{background:var(--card);border:1px solid var(--line);border-radius:22px;margin-bottom:16px;overflow:hidden}
+.ph{display:flex;align-items:center;gap:10px;padding:12px 12px 10px}.ph .who{flex:1}.ph b{display:block;font-weight:600;line-height:1.2}.ph .small{line-height:1.3}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;color:#fff;background:var(--c,#555);vertical-align:1px}
+.fbtn{height:34px;padding:0 14px;border-radius:999px;background:var(--brand);color:#fff;font-weight:600;font-size:14px;flex:none}.fbtn.on{background:var(--card2);color:var(--ink)}
+.media{position:relative;aspect-ratio:4/5;background:#111;overflow:hidden}
+.media canvas,.media video,.media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ov{position:absolute;left:10px;right:10px;bottom:10px;color:#fff;pointer-events:none}
+.ov .big{font:800 26px/1 Sora,sans-serif;text-shadow:0 2px 10px rgb(0 0 0/.5)}.ov .sub{font-size:13px;opacity:.92;text-shadow:0 1px 6px rgb(0 0 0/.6)}
+.tag{position:absolute;top:10px;display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;background:rgb(0 0 0/.55);color:#fff;font-size:12px;font-weight:700;backdrop-filter:blur(6px)}
+.tag:empty{display:none}.tag svg{width:14px;height:14px}.tag.l{left:10px}.tag.r{right:10px}.tag.ok{background:rgb(15 157 107/.85)}.tag.miss{background:rgb(255 90 78/.85)}
+.acts{display:flex;align-items:center;gap:18px;padding:10px 14px 4px}
+.acts button{display:inline-flex;align-items:center;gap:6px;font-weight:600;min-height:40px}
+.acts button[aria-pressed=true]{color:var(--brand)}.acts button[aria-pressed=true] svg{fill:var(--brand)}
+.cap{padding:0 14px 14px}.cap b{font-weight:600}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:22px;padding:26px 20px;text-align:center;margin-bottom:16px}.empty h3{font-size:19px;margin-bottom:6px}
+.note{font-size:12px;color:var(--mute);margin:2px 2px 12px}
+.rowh{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px}.rowh b{font-size:13px;font-weight:600}
+.ib{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:var(--mute)}.ib svg{width:19px;height:19px}
+</style>
+<section class="view on" id="v-home" aria-label="Feed">
+ <div class="seg" role="group" aria-label="Feed"><button id="fFollow" aria-pressed="true">Following</button><button id="fDisc" aria-pressed="false">Discover</button></div>
+ <div class="rowh"><b>Locked in now</b><button class="ib" id="refresh" aria-label="Refresh feed"><svg class="i"><use href="#i-refresh"/></svg></button></div>
+ <div class="live" id="liveRow"></div>
+ <div id="feed"></div>
+ <p class="note" id="sampleNote">Sample people (marked sample) fill the feed until your friends join.</p>
+</section>
+
+<style>
+.hero{border-radius:24px;padding:20px;color:#fff;background:radial-gradient(120% 90% at 90% 0%,rgb(255 255 255/.18),transparent 60%),var(--tc,#3B5BFF);margin:6px 0 16px}
+.hero h2{font-size:32px}.hero .k{opacity:.85;font-size:13px;font-weight:600}
+.bar{height:10px;border-radius:99px;background:rgb(255 255 255/.25);overflow:hidden;margin:14px 0 8px}.bar i{display:block;height:100%;background:#fff;border-radius:99px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 14px;margin-bottom:16px}.card h3{font-size:17px;padding:12px 0 6px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.row:first-of-type{border-top:0}
+.row .n{width:22px;font:700 15px Sora,sans-serif;color:var(--mute);text-align:center}.row .who{flex:1}.row .v{font:700 15px Sora,sans-serif;white-space:nowrap}
+.row.me{background:var(--brand2);margin:0 -14px;padding:10px 14px;border-radius:12px;border-top-color:transparent}
+.tier{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.tier:first-of-type{border-top:0}
+.tdot{width:34px;height:34px;border-radius:11px;background:var(--c);display:grid;place-items:center;color:#fff}.tdot svg{width:18px;height:18px}
+.tier .who{flex:1}.tier.cur{font-weight:700}
+.gcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:12px}
+.gcard .who{flex:1}.gcard b{font:700 17px Sora,sans-serif;display:block;margin-bottom:2px}
+.stackav{display:flex}.stackav .av{width:32px;height:32px;font-size:11px;border:2px solid var(--card);margin-left:-9px}.stackav .av:first-child{margin-left:0}
+.join{display:flex;gap:8px;margin-bottom:12px}.join .inp{flex:1;text-transform:uppercase;letter-spacing:.08em}.join .inp::placeholder{text-transform:none;letter-spacing:0}
+.join button{height:50px;padding:0 18px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:600}
+.race .track{height:8px;border-radius:99px;background:var(--card2);margin-top:7px;overflow:hidden}.race .track i{display:block;height:100%;background:var(--brand);border-radius:99px}
+.race .row.me .track i{background:var(--hot)}
+.ghead{display:flex;align-items:center;gap:10px;margin:2px 0 12px}.ghead h2{flex:1;font-size:26px}
+.callout{background:var(--brand);color:#fff;border-radius:20px;padding:16px;margin-bottom:14px;font:700 18px/1.3 Sora,sans-serif}
+.callout span{display:block;font:400 13.5px/1.4 Inter,sans-serif;opacity:.9;margin-top:4px}
+</style>
+<section class="view" id="v-ranks" aria-label="Ranks">
+ <div class="seg" role="group" aria-label="Ranks"><button id="rkMine" aria-pressed="true">My rank</button><button id="rkGroups" aria-pressed="false">Groups</button></div>
+ <div id="rankMine">
+  <div class="hero" id="rankHero"></div>
+  <div class="card"><h3>This week's leaderboard</h3><div id="board"></div></div>
+  <div class="card"><h3>Ranks</h3><p class="small muted" style="margin:0 0 6px">Ranks come from verified study hours in the last 7 days. Filmed sessions and sessions that pass their check-in count.</p><div id="tiers"></div></div>
+ </div>
+ <div id="rankGroups" hidden></div>
+</section>
+
+<style>
+.lockwrap{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:6px}
+.ring{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:10px auto 18px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .t{position:absolute;inset:0;display:grid;place-content:center;gap:4px}.ring .t .num{font-size:46px;font-variant-numeric:tabular-nums}
+.ring circle{fill:none;stroke-width:14}.ring .bg{stroke:var(--card2)}.ring .fg{stroke:var(--brand);stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.field{width:100%;text-align:left;margin-bottom:14px}.field>label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.inp{width:100%;height:50px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+textarea.inp{height:86px;padding:12px 14px;resize:vertical}
+.goals{display:flex;flex-wrap:wrap;gap:8px}
+.goals button{height:40px;padding:0 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:600}
+.goals button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.cta{width:100%;height:56px;border-radius:18px;background:var(--brand);color:#fff;font:700 17px Sora,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 10px 26px -10px var(--brand)}
+.cta:disabled{opacity:.6}
+.cta.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none;font-family:Inter,sans-serif;font-weight:600;font-size:16px}
+.cta.hot{background:var(--hot);box-shadow:0 10px 26px -10px var(--hot)}
+.rules{display:flex;gap:10px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:16px 0 0;font-size:14px}.rules svg{color:var(--hot);margin-top:2px}
+.status{display:inline-flex;align-items:center;gap:6px;font-weight:600;padding:7px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);margin-bottom:14px;font-size:14px}.status svg{width:17px;height:17px}
+.link{color:var(--brand);font-weight:600;min-height:44px;margin-top:6px}
+.tog{position:relative;display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:14px;cursor:pointer}
+.tog>span{flex:1}.tog b{display:block;font-weight:600}.tog input{position:absolute;opacity:0;width:1px;height:1px}
+.tog i{width:50px;height:30px;border-radius:99px;background:var(--card2);position:relative;flex:none;transition:background .2s}
+.tog i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.3);transition:transform .2s}
+.tog input:checked+i{background:var(--brand)}.tog input:checked+i::after{transform:translateX(20px)}.tog input:focus-visible+i{outline:2px solid var(--brand);outline-offset:2px}
+.camv{position:relative;width:100%;aspect-ratio:3/4;max-height:58dvh;border-radius:24px;overflow:hidden;background:#000;margin-bottom:16px}
+.camv video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.camv .rec{position:absolute;top:12px;left:12px;display:inline-flex;align-items:center;gap:6px;background:rgb(0 0 0/.55);color:#fff;font-weight:700;font-size:13px;padding:5px 10px;border-radius:999px}
+.camv .rec::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--hot);animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.2}}
+.camv .clk{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 14px;background:linear-gradient(transparent,rgb(0 0 0/.75));color:#fff;text-align:left}
+.camv .clk .num{font-size:40px;font-variant-numeric:tabular-nums}
+.camv .paused{position:absolute;inset:0;display:grid;place-content:center;gap:10px;background:rgb(0 0 0/.7);color:#fff;text-align:center;padding:20px}
+.pbar{height:12px;border-radius:99px;background:var(--card2);overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--brand);transition:width .2s}
+</style>
+<section class="view" id="v-lock" aria-label="Lock in">
+ <div class="lockwrap" id="lockIdle">
+  <h2 style="font-size:30px;margin:8px 0 4px">Time to lock in</h2>
+  <p class="muted" style="margin:0 0 18px">Phone propped. Camera on. Prove it.</p>
+  <div class="field"><label for="subj">What are you studying?</label><input class="inp" id="subj" list="subjList" placeholder="e.g. Business Math, Ch. 7" maxlength="40" autocomplete="off"><datalist id="subjList"></datalist></div>
+  <div class="field"><label>Session length</label><div class="goals" id="goals"></div></div>
+  <label class="tog"><span><b>Record me while I study</b><span class="small muted">Your camera films you the whole session. It becomes a time-lapse on your account and counts as proof.</span></span><input type="checkbox" id="camMode"><i></i></label>
+  <button class="cta" id="startBtn"></button>
+  <div class="rules"><svg class="i"><use href="#i-cam"/></svg><span id="rulesTxt"></span></div>
+ </div>
+ <div class="lockwrap" id="lockRun" hidden>
+  <span class="status" id="ckStatus"></span>
+  <div class="camv" id="camBox" hidden>
+   <video id="camLive" muted playsinline autoplay></video>
+   <span class="rec" id="recTag">REC</span>
+   <div class="clk"><div class="num" id="camClock">00:00</div><div class="small" id="camSub"></div></div>
+   <div class="paused" id="camPaused" hidden><b>Camera paused</b><span class="small">Keep Locked In open on screen while you study.</span><button class="cta" id="camResume" style="height:46px">Resume camera</button></div>
+  </div>
+  <div class="ring" id="ringBox"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" id="ringFg" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
+   <div class="t"><span class="num" id="clock">00:00</span><span class="muted" id="clockSub"></span></div></div>
+  <h3 id="runSubj" style="font-size:20px;margin-bottom:18px"></h3>
+  <button class="cta ghost" id="endBtn">End session</button>
+  <button class="link" id="testPing">Test the check-in now</button>
+ </div>
+</section>
+
+<style>
+.srch{position:relative;margin:6px 0 14px}.srch svg{position:absolute;left:14px;top:14px;color:var(--mute)}.srch .inp{padding-left:44px}
+.invite{display:flex;align-items:center;gap:12px;background:var(--brand);color:#fff;border-radius:20px;padding:16px;margin-bottom:16px}
+.invite div{flex:1}.invite b{font:700 17px Sora,sans-serif;display:block}
+.invite button{height:40px;padding:0 14px;border-radius:12px;background:#fff;color:var(--brand);font-weight:700}
+</style>
+<section class="view" id="v-friends" aria-label="Friends">
+ <div class="invite"><div><b>Study with friends</b><span class="small">Send them the link. Once they sign up, follow them here.</span></div><button id="copyLink">Copy link</button></div>
+ <div class="srch"><svg class="i"><use href="#i-search"/></svg><input class="inp" id="q" placeholder="Search people or subjects" autocomplete="off"></div>
+ <div class="card"><div id="people"></div></div>
+</section>
+
+<style>
+.prof{display:flex;align-items:center;gap:14px;padding:8px 0 14px}.prof .av{width:76px;height:76px;font-size:28px}.prof h2{font-size:24px}.prof .bio{margin:4px 0 0;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 12px}.stat .num{font-size:22px;display:block}.stat span:last-child{font-size:12.5px;color:var(--mute)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:130px;padding:8px 0 4px}
+.week div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;font-size:12px;color:var(--mute)}
+.week i{display:block;width:100%;max-width:30px;border-radius:8px;background:var(--brand);min-height:4px}.week i.z{background:var(--card2)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 -14px}
+.grid .g{position:relative;aspect-ratio:3/4;background:var(--card2);overflow:hidden}.grid video,.grid img{width:100%;height:100%;object-fit:cover;display:block}
+.grid .g span{position:absolute;left:6px;bottom:6px;color:#fff;font-weight:700;font-size:12px;text-shadow:0 1px 4px rgb(0 0 0/.7)}
+.grid .g.nov{display:grid;place-items:center;color:var(--mute);font:700 16px Sora,sans-serif;background:linear-gradient(160deg,var(--brand2),var(--card2))}
+.editb{height:38px;padding:0 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:600;display:inline-flex;align-items:center;gap:6px}.editb svg{width:17px;height:17px}
+</style>
+<section class="view" id="v-profile" aria-label="Account">
+ <div class="prof"><div class="av" id="pAv"></div><div style="flex:1"><h2 id="pName"></h2><div class="muted small" id="pHandle"></div><p class="bio" id="pBio"></p></div></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="editb" id="editBtn"><svg class="i"><use href="#i-edit"/></svg>Edit profile</button><button class="editb" id="outBtn"><svg class="i"><use href="#i-out"/></svg>Log out</button></div>
+ <div style="height:14px"></div>
+ <div class="stats" id="pStats"></div>
+ <div class="card"><h3>Last 7 days</h3><div class="week" id="pWeek"></div></div>
+ <div class="card"><h3>Your sessions</h3><div class="grid" id="pGrid"></div><div style="height:12px"></div></div>
+</section>
+
+<style>
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,480px);z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;padding:8px 10px calc(8px + var(--safeB));background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--mute);min-height:48px;justify-content:center}
+.nav button[aria-current=page]{color:var(--ink)}
+.nav .mid span.c{width:58px;height:58px;border-radius:20px;background:var(--brand);color:#fff;display:grid;place-items:center;margin-top:-26px;box-shadow:0 10px 24px -8px var(--brand);border:4px solid var(--bg)}
+.nav .mid span.c svg{width:26px;height:26px;stroke-width:2.2}.nav .mid.run span.c{background:var(--hot);box-shadow:0 10px 24px -8px var(--hot)}
+</style>
+<nav class="nav" aria-label="Main">
+ <button data-v="home" aria-current="page"><svg class="i"><use href="#i-home"/></svg>Home</button>
+ <button data-v="ranks"><svg class="i"><use href="#i-trophy"/></svg>Ranks</button>
+ <button data-v="lock" class="mid" id="navLock"><span class="c"><svg class="i"><use href="#i-lock"/></svg></span><span id="navLockT">Lock in</span></button>
+ <button data-v="friends"><svg class="i"><use href="#i-users"/></svg>Friends</button>
+ <button data-v="profile"><svg class="i"><use href="#i-user"/></svg>Account</button>
+</nav>
+</div>
+
+<style>
+.scrim{position:fixed;inset:0;z-index:50;background:rgb(0 0 0/.6);display:none;align-items:flex-end;justify-content:center}.scrim.on{display:flex}
+.sheet{width:min(100%,480px);max-height:92dvh;overflow:auto;background:var(--bg);border-radius:26px 26px 0 0;padding:18px 16px calc(18px + var(--safeB));animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet .hd{display:flex;align-items:center;gap:10px;margin-bottom:14px}.sheet .hd h3{flex:1;font-size:22px}
+.xbtn{width:40px;height:40px;border-radius:12px;background:var(--card2);display:grid;place-items:center;flex:none}
+.ping{text-align:center}.ping .num{font-size:54px;color:var(--hot);font-variant-numeric:tabular-nums;margin:6px 0 2px}
+.pick{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:56px;border-radius:18px;border:2px dashed var(--line);font-weight:600;margin:10px 0;cursor:pointer}
+.pick input{position:absolute;width:1px;height:1px;opacity:0}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.sum div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}.sum b{display:block;font:700 18px Sora,sans-serif}.sum span{font-size:12px;color:var(--mute)}
+.prev{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:16px;background:#000;display:none;margin-bottom:10px}
+.btns{display:grid;gap:10px;margin-top:6px}
+.pickrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}.pickrow:first-child{border-top:0}
+.pickrow input{width:22px;height:22px;accent-color:var(--brand);flex:none}.pickrow .who{flex:1}
+.toast{position:fixed;left:50%;bottom:calc(96px + var(--safeB));transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:14px;font-weight:600;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}.toast.on{opacity:1}
+</style>
+<div class="scrim" id="ckScrim" role="dialog" aria-modal="true" aria-labelledby="ckT"><div class="sheet ping">
+ <h3 id="ckT" style="font-size:24px">Check-in! Prove you're locked in</h3>
+ <div class="num" id="ckCount">2:00</div>
+ <p class="muted" style="margin:0 0 6px">Snap a quick photo of your desk, notes or screen.</p>
+ <label class="pick"><svg class="i"><use href="#i-cam"/></svg><span>Take photo</span><input type="file" accept="image/*" capture="environment" id="ckFile"></label>
+ <img class="prev" id="ckPrev" alt="Your check-in photo">
+</div></div>
+
+<div class="scrim" id="procScrim" role="dialog" aria-modal="true" aria-labelledby="procT"><div class="sheet" style="text-align:center">
+ <h3 id="procT" style="font-size:22px;margin-bottom:6px">Making your time-lapse</h3>
+ <p class="muted" id="procMsg" style="margin:0 0 16px">Keep this screen open.</p>
+ <div class="pbar"><i id="procBar"></i></div><div class="num" id="procPct" style="font-size:30px;margin-top:12px">0%</div>
+</div></div>
+
+<div class="scrim" id="postScrim" role="dialog" aria-modal="true" aria-labelledby="postT"><div class="sheet">
+ <div class="hd"><h3 id="postT">Session done</h3><button class="xbtn" id="postX" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+ <div class="sum" id="postSum"></div>
+ <video class="prev" id="vidPrev" muted loop playsinline></video>
+ <label class="pick"><svg class="i"><use href="#i-video"/></svg><span id="vidLbl">Add a video</span><input type="file" accept="video/*" id="vidFile"></label>
+ <div class="field"><label for="capIn">Caption</label><input class="inp" id="capIn" maxlength="90" placeholder="What did you get done?"></div>
+ <div class="btns"><button class="cta" id="postBtn">Post session</button><button class="cta ghost" id="saveBtn">Save without posting</button></div>
+</div></div>
+
+<div class="scrim" id="editScrim" role="dialog" aria-modal="true" aria-labelledby="editT"><div class="sheet">
+ <div class="hd"><h3 id="editT">Edit profile</h3><button class="xbtn" id="editX" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+ <div class="field"><label for="eName">Name</label><input class="inp" id="eName" maxlength="30"></div>
+ <div class="field"><label for="eHandle">Username</label><input class="inp" id="eHandle" maxlength="20" autocapitalize="off"></div>
+ <div class="field"><label for="eBio">Bio</label><textarea class="inp" id="eBio" maxlength="120"></textarea></div>
+ <div class="field"><label for="eGoal">Daily goal</label><select class="inp" id="eGoal"><option value="30">30 min</option><option value="60">1 hour</option><option value="120">2 hours</option><option value="180">3 hours</option><option value="240">4 hours</option></select></div>
+ <button class="cta" id="eSave">Save</button>
+</div></div>
+
+<div class="scrim" id="grpScrim" role="dialog" aria-modal="true" aria-labelledby="grpT"><div class="sheet">
+ <div class="hd"><h3 id="grpT">New group</h3><button class="xbtn" id="grpX" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+ <div class="field"><label for="gName">Group name</label><input class="inp" id="gName" maxlength="30" placeholder="e.g. Business Admin grind"></div>
+ <div class="field"><label for="gStakes">Stakes (optional)</label><input class="inp" id="gStakes" maxlength="50" placeholder="Loser buys the first round"></div>
+ <div class="field"><label>Add friends</label><div class="card" style="margin:0"><div id="gPick"></div></div></div>
+ <button class="cta" id="gCreate">Create group</button>
+</div></div>
+
+<div class="scrim" id="askScrim" role="dialog" aria-modal="true" aria-labelledby="askT"><div class="sheet">
+ <h3 id="askT" style="font-size:22px;margin-bottom:6px">End early?</h3>
+ <p class="muted" id="askMsg" style="margin:0 0 16px"></p>
+ <div class="btns"><button class="cta hot" id="askYes">End session</button><button class="cta ghost" id="askNo">Keep going</button></div>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
+const TIERS=[{n:'Bronze',h:0,c:'#B8743F'},{n:'Silver',h:3,c:'#8E99AA'},{n:'Gold',h:7,c:'#D9A520'},{n:'Platinum',h:12,c:'#1FAF9F'},{n:'Diamond',h:18,c:'#5B7CFF'},{n:'Locked In',h:25,c:'#2B3FD6'}];
+const tierOf=h=>TIERS.reduce((a,t)=>h>=t.h?t:a,TIERS[0]);
+const AVC=[['#3B5BFF','#8A5BFF'],['#FF5A4E','#FF9A3C'],['#0FA37F','#3CC6B8'],['#C2410C','#E9B949'],['#7C3AED','#EC4899'],['#0EA5E9','#3B5BFF'],['#334155','#64748B']];
+const initials=n=>(n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+const avStyle=k=>{const c=AVC[[...String(k)].reduce((a,ch)=>a+ch.charCodeAt(0),0)%AVC.length];return `--a:${c[0]};--b:${c[1]}`};
+const av=(name,cls='')=>`<div class="av ${cls}" style="${avStyle(name)}">${esc(initials(name))}</div>`;
+const fmtH=m=>m>=60?`${Math.floor(m/60)}h ${String(Math.round(m%60)).padStart(2,'0')}m`:`${Math.round(m)}m`;
+const ago=ms=>{const m=Math.max(1,Math.round(ms/60000));return m<60?`${m}m ago`:m<1440?`${Math.round(m/60)}h ago`:`${Math.round(m/1440)}d ago`};
+const dayKey=t=>{const d=new Date(t);return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
+const WEEK=7*864e5;
+const LS={get(k,d){try{const v=localStorage.getItem('li2:'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('li2:'+k,JSON.stringify(v))}catch{}}};
+const toast=(t,ms=2600)=>{const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),ms)};
+const openS=id=>$(id).classList.add('on'),closeS=id=>$(id).classList.remove('on');
+
+/* Sample people (made up) so the feed has life before friends join. */
+const SAMPLE=[
+ {id:'s1',name:'Maya Chen',handle:'mayastudies',subj:'Organic Chem',min:134,ago:18,resp:212,streak:41,wk:21.5,cap:'Mechanisms finally clicking',pal:0,live:1},
+ {id:'s2',name:'Jordan Ellis',handle:'jordanlocks',subj:'Business Math Ch. 7',min:95,ago:55,resp:88,streak:12,wk:9.2,cap:'Annuities are not that bad actually',pal:1,live:1},
+ {id:'s3',name:'Priya Nair',handle:'priya.n',subj:'MCAT CARS',min:180,ago:130,resp:341,streak:63,wk:27.4,cap:'3 hour block. No phone. Locked.',pal:2},
+ {id:'s4',name:'Theo Martin',handle:'theo_m',subj:'Microeconomics',min:62,ago:210,resp:40,streak:5,wk:4.1,cap:'Elasticity flashcards round 2',pal:3,live:1},
+ {id:'s5',name:'Aaliyah Brooks',handle:'aaliyahb',subj:'Business Law',min:118,ago:320,resp:156,streak:28,wk:14.8,cap:'Contract law case briefs done',pal:4},
+ {id:'s6',name:'Sam Okafor',handle:'samcodes',subj:'Python + DSA',min:150,ago:470,resp:97,streak:19,wk:16.3,cap:'Leetcode until the lamp died',pal:5}];
+const isS=id=>SAMPLE.some(s=>s.id===id);
+
+/* ---------- state ---------- */
+const CFG=window.LOCKEDIN_CONFIG||{};
+let sb=null;
+const S={uid:null,me:{name:'You',handle:'you',bio:'',goal:120},profiles:new Map(),posts:[],follows:new Set(),sf:new Set(LS.get('sf',['s1','s3','s5'])),resp:new Set(),rc:new Map(),sresp:LS.get('sresp',{}),groups:[],members:new Map(),feed:'following',rk:'mine',og:null,active:LS.get('active',null),goal:45,cam:LS.get('cam',true)};
+const pubUrl=p=>p?`${CFG.url}/storage/v1/object/public/videos/${p.split('/').map(encodeURIComponent).join('/')}`:null;
+const nameOf=id=>isS(id)?SAMPLE.find(s=>s.id===id).name:(S.profiles.get(id)?.name||'Someone');
+function wk(id){if(isS(id))return SAMPLE.find(s=>s.id===id).wk;const now=Date.now();return S.posts.filter(p=>p.user_id===id&&p.verified&&now-Date.parse(p.started_at)<WEEK).reduce((a,p)=>a+p.minutes,0)/60}
+function stats(){
+ const mine=S.posts.filter(p=>p.user_id===S.uid),now=Date.now(),w=wk(S.uid);
+ const days=new Set(mine.filter(p=>p.verified&&p.minutes>=25).map(p=>dayKey(Date.parse(p.started_at))));
+ let st=0;const d=new Date();if(!days.has(dayKey(d)))d.setDate(d.getDate()-1);while(days.has(dayKey(d))){st++;d.setDate(d.getDate()-1)}
+ const by=[...Array(7)].map((_,i)=>{const x=new Date();x.setDate(x.getDate()-6+i);const k=dayKey(x);return{l:x.toLocaleDateString(undefined,{weekday:'narrow'}),m:mine.filter(p=>p.verified&&dayKey(Date.parse(p.started_at))===k).reduce((a,p)=>a+p.minutes,0)}});
+ return{wk:w,st,by,mine,tier:tierOf(w)};
+}
+
+/* ---------- data ---------- */
+async function loadAll(){
+ const since=new Date(Date.now()-30*864e5).toISOString();
+ const [pr,po,fo,re,gm]=await Promise.all([
+  sb.from('profiles').select('*').limit(1000),
+  sb.from('posts').select('*').gte('started_at',since).order('started_at',{ascending:false}).limit(500),
+  sb.from('follows').select('following').eq('follower',S.uid),
+  sb.from('respects').select('user_id,post_id').limit(5000),
+  sb.from('group_members').select('group_id').eq('user_id',S.uid)]);
+ if(pr.error)throw pr.error;
+ S.profiles=new Map((pr.data||[]).map(p=>[p.id,p]));S.me=S.profiles.get(S.uid)||{id:S.uid,name:'You',handle:'you',bio:'',goal:120};
+ S.posts=po.data||[];S.follows=new Set((fo.data||[]).map(f=>f.following));
+ S.rc=new Map();S.resp=new Set();(re.data||[]).forEach(r=>{S.rc.set(r.post_id,(S.rc.get(r.post_id)||0)+1);if(r.user_id===S.uid)S.resp.add(r.post_id)});
+ const gids=(gm.data||[]).map(g=>g.group_id);
+ if(gids.length){const [g,m]=await Promise.all([sb.from('groups').select('*').in('id',gids),sb.from('group_members').select('*').in('group_id',gids)]);S.groups=g.data||[];S.members=new Map();(m.data||[]).forEach(r=>{if(!S.members.has(r.group_id))S.members.set(r.group_id,[]);S.members.get(r.group_id).push(r.user_id)})}else{S.groups=[];S.members=new Map()}
+ renderAll();
+}
+
+/* ---------- feed ---------- */
+const PALS=[{desk:'#3B2A1E',g:'#4a3526',paper:'#F4EFE4',ink:'#2B3A8C',mug:'#D9573B',lamp:'255,205,140'},{desk:'#1E2A33',g:'#24333e',paper:'#FBFBF7',ink:'#1F2937',mug:'#3B5BFF',lamp:'200,220,255'},{desk:'#2E2A26',g:'#38332e',paper:'#FFF8E7',ink:'#7C2D12',mug:'#0FA37F',lamp:'255,220,170'},{desk:'#3A3F47',g:'#434952',paper:'#F7F7F2',ink:'#111827',mug:'#E9B949',lamp:'255,240,210'},{desk:'#2A1F2D',g:'#352838',paper:'#FDF4F7',ink:'#6D28D9',mug:'#EC4899',lamp:'255,190,220'},{desk:'#16232B',g:'#1c2c36',paper:'#EEF6F4',ink:'#0F766E',mug:'#FF5A4E',lamp:'180,255,230'}];
+function feedItems(){
+ const fol=S.feed==='following',real=S.posts.filter(p=>p.posted&&(fol?(p.user_id===S.uid||S.follows.has(p.user_id)):(p.user_id!==S.uid&&!S.follows.has(p.user_id)))).map(p=>({...p,kind:p.user_id===S.uid?'me':'real',ts:Date.parse(p.started_at)}));
+ const smp=SAMPLE.filter(p=>fol?S.sf.has(p.id):!S.sf.has(p.id)).map(p=>({...p,kind:'sample',ts:Date.now()-p.ago*60000}));
+ return[...real,...smp].sort((a,b)=>b.ts-a.ts);
+}
+function cardHTML(p){
+ const smp=p.kind==='sample',me=p.kind==='me',uid=smp?p.id:p.user_id,prof=S.profiles.get(uid);
+ const name=smp?p.name:me?S.me.name:(prof?.name||'Someone'),handle=smp?p.handle:(prof?.handle||'');
+ const t=tierOf(wk(uid)),fol=smp?S.sf.has(p.id):S.follows.has(uid);
+ const on=smp?!!S.sresp[p.id]:S.resp.has(p.id),cnt=smp?p.resp+(on?1:0):(S.rc.get(p.id)||0);
+ const vid=pubUrl(p.video_path),img=pubUrl(p.proof_path),min=smp?p.min:p.minutes;
+ const media=smp?`<canvas data-s="${esc(p.id)}"></canvas>`:vid?`<video src="${esc(vid)}" muted loop playsinline preload="metadata"></video>`:img?`<img src="${esc(img)}" alt="Check-in photo">`:`<canvas data-pal="${(Date.parse(p.started_at)||0)%6}"></canvas>`;
+ const tag=p.filmed?`<span class="tag l ok">${ic('video')}Filmed</span>`:p.verified===false?`<span class="tag l miss">${ic('x')}Missed check-in</span>`:`<span class="tag l ok">${ic('check')}Verified</span>`;
+ return `<article class="post"><div class="ph">${av(name)}<div class="who"><b>${esc(name)} <span class="chip" style="--c:${t.c}">${esc(t.n)}</span>${smp?' <span class="small muted">sample</span>':''}</b><span class="small muted">@${esc(handle)} · ${ago(Date.now()-p.ts)}</span></div>${me?'':`<button class="fbtn${fol?' on':''}" data-f="${esc(uid)}">${fol?'Following':'Follow'}</button>`}</div>
+ <div class="media">${media}${tag}<span class="tag r" data-speed>${smp?'x16':''}</span><div class="ov"><div class="big num" data-clock="${min*60}">${fmtH(min)}</div><div class="sub">${esc(smp?p.subj:p.subject)}</div></div></div>
+ <div class="acts"><button data-r="${esc(p.id)}" aria-pressed="${on}">${ic('bolt')}<span>${cnt}</span> Respect</button>${smp?`<span class="small muted" style="margin-left:auto">${p.streak} day streak</span>`:''}</div>
+ ${(smp?p.cap:p.caption)?`<div class="cap"><b>${esc(handle)}</b> ${esc(smp?p.cap:p.caption)}</div>`:'<div style="height:10px"></div>'}</article>`;
+}
+function renderFeed(){
+ const items=feedItems();
+ $('#liveRow').innerHTML=(S.active?`<div class="p">${av(S.me.name)}You</div>`:'')+SAMPLE.filter(p=>p.live).map(p=>`<div class="p">${av(p.name)}${esc(p.name.split(' ')[0])}</div>`).join('');
+ $('#feed').innerHTML=items.length?items.map(cardHTML).join(''):`<div class="empty"><h3>Nobody here yet</h3><p class="muted" style="margin:0">Follow people from Discover or Friends, or lock in and post your first session.</p></div>`;
+ hookMedia();
+}
+const scenes=new Set();let raf=0;
+const vis=new IntersectionObserver(es=>es.forEach(e=>{const el=e.target;if(el.tagName==='VIDEO'){e.isIntersecting?el.play().catch(()=>{}):el.pause()}else{e.isIntersecting?scenes.add(el):scenes.delete(el)}if(scenes.size&&!raf)raf=requestAnimationFrame(loop)}),{threshold:.35});
+const sizer=new ResizeObserver(es=>es.forEach(e=>{const c=e.target,r=Math.min(2,devicePixelRatio||1);c.width=Math.round(c.clientWidth*r);c.height=Math.round(c.clientHeight*r)}));
+function hookMedia(){document.querySelectorAll('#feed canvas,#feed video').forEach(el=>{vis.observe(el);if(el.tagName==='CANVAS')sizer.observe(el);else el.addEventListener('loadedmetadata',()=>{const r=el.duration>60?Math.min(16,Math.max(2,Math.round(el.duration/40))):1;el.playbackRate=r;const tg=el.parentElement.querySelector('[data-speed]');if(tg&&r>1)tg.textContent='x'+r},{once:true})})}
+const rnd=(s,i)=>{const x=Math.sin(s*97.13+i*12.9898)*43758.5453;return x-Math.floor(x)};
+function scene(cv,t){
+ const x=cv.getContext('2d'),w=cv.width,h=cv.height;if(!w||!h)return;
+ const sp=SAMPLE.find(p=>p.id===cv.dataset.s),pal=sp?sp.pal:+(cv.dataset.pal||0),P=PALS[pal%PALS.length],seed=pal+1,ph=(t%9)/9,k=.55+.45*Math.cos(ph*Math.PI*2);
+ x.fillStyle=P.desk;x.fillRect(0,0,w,h);x.strokeStyle=P.g;x.lineWidth=w*.004;for(let i=0;i<14;i++){x.beginPath();const y=h*i/13;x.moveTo(0,y);x.bezierCurveTo(w*.3,y+h*.02,w*.6,y-h*.02,w,y+h*.01);x.stroke()}
+ x.fillStyle='#0d0f14';x.beginPath();x.roundRect(w*.08,h*.02,w*.84,h*.22,w*.03);x.fill();x.fillStyle=`rgba(120,160,255,${.25+.2*k})`;x.fillRect(w*.12,h*.04,w*.76,h*.15);
+ x.save();x.translate(w*.5,h*.56);x.rotate(-.05+.01*Math.sin(t*.7));const nw=w*.64,nh=h*.46;x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=w*.04;x.fillStyle=P.paper;x.beginPath();x.roundRect(-nw/2,-nh/2,nw,nh,w*.015);x.fill();x.shadowBlur=0;
+ x.strokeStyle='rgba(80,120,200,.18)';x.lineWidth=w*.003;const L=13,gap=nh/(L+2);for(let i=1;i<=L;i++){x.beginPath();x.moveTo(-nw/2+nw*.06,-nh/2+gap*(i+.6));x.lineTo(nw/2-nw*.05,-nh/2+gap*(i+.6));x.stroke()}
+ const n=ph*L,full=Math.floor(n);x.strokeStyle=P.ink;x.lineWidth=w*.007;x.lineCap='round';let px=0,py=0;
+ for(let i=0;i<=Math.min(full,L-1);i++){const len=(.55+.4*rnd(seed,i))*nw*.82,frac=i<full?1:n-full,y=-nh/2+gap*(i+1.3),x0=-nw/2+nw*.08;x.beginPath();for(let s=0;s<=len*frac;s+=w*.012){const yy=y+Math.sin(s*.25+i)*w*.006;s?x.lineTo(x0+s,yy):x.moveTo(x0+s,yy)}x.stroke();px=x0+len*frac;py=y}
+ x.strokeStyle='#E9C46A';x.lineWidth=w*.02;x.beginPath();x.moveTo(px+w*.01,py-w*.01);x.lineTo(px+w*.12,py-w*.12);x.stroke();x.restore();
+ const mx=w*.84,my=h*.82,mr=w*.085;x.fillStyle=P.mug;x.beginPath();x.arc(mx,my,mr,0,7);x.fill();x.fillStyle='#2a1a10';x.beginPath();x.arc(mx,my,mr*.78*(1-ph*.85)+mr*.05,0,7);x.fill();
+ x.fillStyle='#111';x.beginPath();x.roundRect(w*.06,h*.76,w*.15,h*.17,w*.02);x.fill();
+ const g=x.createRadialGradient(w*.15,h*.3,0,w*.15,h*.3,w*.9);g.addColorStop(0,`rgba(${P.lamp},${.28*k})`);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle=`rgba(0,0,10,${.28*(1-k)})`;x.fillRect(0,0,w,h);
+ const c=cv.parentElement.querySelector('[data-clock]');if(c){const s=Math.floor(+c.dataset.clock*ph);c.textContent=`${Math.floor(s/3600)}:${String(Math.floor(s%3600/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`}
+}
+function loop(ts){raf=0;scenes.forEach(c=>{if(!c.isConnected)scenes.delete(c);else scene(c,ts/1000+(+(c.dataset.pal||0))*1.7)});if(scenes.size&&!matchMedia('(prefers-reduced-motion:reduce)').matches)raf=requestAnimationFrame(loop)}
+
+/* ---------- ranks + groups ---------- */
+function top(){const s=stats();$('#topStreak').textContent=s.st;const r=$('#topRank');r.textContent=s.tier.n;r.style.color=s.tier.c}
+function renderRanks(){
+ const s=stats(),i=TIERS.indexOf(s.tier),nx=TIERS[i+1];
+ $('#rankHero').style.setProperty('--tc',s.tier.c);
+ $('#rankHero').innerHTML=`<div class="k">Your rank this week</div><h2>${esc(s.tier.n)}</h2><div class="bar"><i style="width:${nx?Math.min(100,(s.wk-s.tier.h)/(nx.h-s.tier.h)*100):100}%"></i></div><div class="small">${fmtH(s.wk*60)} verified this week${nx?` · ${fmtH((nx.h-s.wk)*60)} to ${esc(nx.n)}`:' · top rank'}</div>`;
+ const ids=[S.uid,...S.follows,...S.sf];
+ const rows=[...new Set(ids)].map(id=>({id,name:id===S.uid?'You':nameOf(id),w:wk(id),me:id===S.uid,smp:isS(id)})).sort((a,b)=>b.w-a.w);
+ $('#board').innerHTML=rows.map((p,j)=>{const t=tierOf(p.w);return `<div class="row${p.me?' me':''}"><span class="n">${j+1}</span>${av(p.me?S.me.name:p.name)}<div class="who"><b>${esc(p.name)}</b> <span class="chip" style="--c:${t.c}">${esc(t.n)}</span>${p.smp?' <span class="small muted">sample</span>':''}</div><span class="v">${fmtH(p.w*60)}</span></div>`}).join('');
+ $('#tiers').innerHTML=TIERS.map((t,j)=>`<div class="tier${t===s.tier?' cur':''}"><span class="tdot" style="--c:${t.c}">${ic(j===TIERS.length-1?'lock':'trophy')}</span><span class="who">${esc(t.n)}</span><span class="small muted">${TIERS[j+1]?`${t.h}–${TIERS[j+1].h} h`:`${t.h}+ h`} / week</span></div>`).join('');
+}
+const standings=g=>(S.members.get(g.id)||[]).map(id=>({id,name:id===S.uid?S.me.name:nameOf(id),w:wk(id),me:id===S.uid})).sort((a,b)=>b.w-a.w);
+function endsIn(){const d=new Date(),e=new Date(d);e.setDate(d.getDate()+(7-d.getDay())%7);e.setHours(23,59,59,0);const ms=e-d,dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5);return `Week ends Sunday 11:59 pm · ${dd?`${dd}d ${hh}h`:`${hh}h`} left`}
+function renderGroups(){
+ const el=$('#rankGroups');
+ if(S.og){const g=S.groups.find(x=>x.id===S.og);if(g)return groupDetail(g,el);S.og=null}
+ el.innerHTML=`<div class="join"><input class="inp" id="joinCode" placeholder="Join with a code" maxlength="6" autocomplete="off" aria-label="Group code"><button id="joinBtn">Join</button></div>
+ <button class="cta" id="newGrp" style="margin-bottom:16px">Create a group</button>
+ ${S.groups.length?S.groups.map(g=>{const ms=standings(g),pos=ms.findIndex(p=>p.me)+1;return `<button class="gcard" data-og="${esc(g.id)}"><div class="who"><b>${esc(g.name)}</b><span class="small muted">You're #${pos} of ${ms.length} · ${ms[0]?.me?'you lead':esc((ms[0]?.name||'').split(' ')[0])+' leads'}</span></div><div class="stackav">${ms.slice(0,4).map(p=>av(p.name)).join('')}</div></button>`}).join(''):`<div class="empty"><h3>No groups yet</h3><p class="muted" style="margin:0">Make a group with your friends. Whoever has the most verified hours by Sunday night wins the week.</p></div>`}`;
+}
+function groupDetail(g,el){
+ const ms=standings(g),i=Math.max(0,ms.findIndex(p=>p.me)),me=ms[i]||{w:0},mx=Math.max(.5,...ms.map(p=>p.w));
+ const msg=i===0?(ms[1]?`You're in the lead by ${fmtH((me.w-ms[1].w)*60)}`:'You lead. Add friends to race.'):`You're ${fmtH(Math.max(1,(ms[i-1].w-me.w)*60))} behind ${ms[i-1].name.split(' ')[0]}`;
+ el.innerHTML=`<div class="ghead"><button class="xbtn" id="gBack" aria-label="Back to groups">${ic('back')}</button><h2>${esc(g.name)}</h2></div>
+ <div class="callout">${esc(msg)}<span>${endsIn()}${g.stakes?` · Stakes: ${esc(g.stakes)}`:''}</span></div>
+ <div class="card race"><h3>This week</h3>${ms.map((p,j)=>`<div class="row${p.me?' me':''}"><span class="n">${j+1}</span>${av(p.name)}<div class="who"><b>${esc(p.me?'You':p.name)}</b><div class="track"><i style="width:${Math.max(2,p.w/mx*100)}%"></i></div></div><span class="v">${fmtH(p.w*60)}</span></div>`).join('')}</div>
+ <div class="card"><div class="row"><div class="who"><b>Invite code</b><div class="small muted">Friends tap Ranks, Groups, then enter it.</div></div><button class="fbtn on" id="gCopy">${esc(g.code)}</button></div></div>
+ <div class="btns"><button class="cta" id="gLock">${ic('lock')}Lock in now</button><button class="cta ghost" id="gLeave">Leave group</button></div>`;
+}
+function openCreate(){
+ $('#gName').value='';$('#gStakes').value='';
+ const ppl=[...S.profiles.values()].filter(p=>p.id!==S.uid).sort((a,b)=>(S.follows.has(b.id)-S.follows.has(a.id))||a.name.localeCompare(b.name));
+ $('#gPick').innerHTML=ppl.length?ppl.map(p=>`<label class="pickrow"><input type="checkbox" value="${esc(p.id)}"${S.follows.has(p.id)?' checked':''}>${av(p.name)}<span class="who"><b>${esc(p.name)}</b> <span class="small muted">@${esc(p.handle||'')}</span></span></label>`).join(''):`<p class="muted small" style="padding:10px 0">No friends on Locked In yet. Create the group and share its code.</p>`;
+ openS('#grpScrim');
+}
+async function createGroup(){
+ const name=$('#gName').value.trim();if(!name)return toast('Give your group a name.');
+ const picks=[...document.querySelectorAll('#gPick input:checked')].map(i=>i.value);
+ const code=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%32]).join('');
+ $('#gCreate').disabled=true;
+ const {data:g,error}=await sb.from('groups').insert({name,stakes:$('#gStakes').value.trim(),code,owner:S.uid}).select().single();
+ if(error){$('#gCreate').disabled=false;return toast('Couldn\'t create the group. Try again.')}
+ const {error:e2}=await sb.from('group_members').insert([S.uid,...picks].map(user_id=>({group_id:g.id,user_id})));
+ $('#gCreate').disabled=false;if(e2)toast('Group made, but adding friends failed. Share the code instead.');
+ closeS('#grpScrim');S.og=g.id;await loadAll();toast(`${name} is on. Code: ${code}`,3500);
+}
+async function joinGroup(){
+ const c=$('#joinCode').value.trim().toUpperCase();if(c.length<6)return toast('Enter the 6-character code.');
+ const {data:g}=await sb.from('groups').select('*').eq('code',c).maybeSingle();if(!g)return toast('No group with that code.');
+ const {error}=await sb.from('group_members').insert({group_id:g.id,user_id:S.uid});
+ if(error&&!String(error.code).includes('23505'))return toast('Couldn\'t join. Try again.');
+ S.og=g.id;await loadAll();toast('You joined '+g.name+'.');
+}
+async function leaveGroup(){const g=S.groups.find(x=>x.id===S.og);if(!g)return;await sb.from('group_members').delete().match({group_id:g.id,user_id:S.uid});S.og=null;await loadAll();toast('You left '+g.name+'.')}
+function setRk(v){S.rk=v;$('#rkMine').setAttribute('aria-pressed',v==='mine');$('#rkGroups').setAttribute('aria-pressed',v==='groups');$('#rankMine').hidden=v!=='mine';$('#rankGroups').hidden=v!=='groups';if(v==='groups')renderGroups()}
+
+/* ---------- friends + profile ---------- */
+function renderPeople(){
+ const q=$('#q').value.trim().toLowerCase();
+ const real=[...S.profiles.values()].filter(p=>p.id!==S.uid).map(p=>({id:p.id,name:p.name,sub:'@'+(p.handle||''),w:wk(p.id),f:S.follows.has(p.id)}));
+ const smp=SAMPLE.map(p=>({id:p.id,name:p.name,sub:`${p.subj} · sample`,w:p.wk,f:S.sf.has(p.id)}));
+ const list=[...real,...smp].filter(p=>!q||(p.name+' '+p.sub).toLowerCase().includes(q));
+ $('#people').innerHTML=list.length?list.map(p=>{const t=tierOf(p.w);return `<div class="row">${av(p.name)}<div class="who"><b>${esc(p.name)}</b> <span class="chip" style="--c:${t.c}">${esc(t.n)}</span><div class="small muted">${esc(p.sub)}</div></div><button class="fbtn${p.f?' on':''}" data-f="${esc(p.id)}">${p.f?'Following':'Follow'}</button></div>`}).join(''):`<p class="muted" style="padding:12px 0">No one matches "${esc(q)}".</p>`;
+}
+function renderProfile(){
+ const s=stats(),m=S.me;
+ $('#pAv').textContent=initials(m.name);$('#pAv').setAttribute('style',avStyle(m.name));$('#pName').textContent=m.name;$('#pHandle').textContent='@'+(m.handle||'');$('#pBio').textContent=m.bio||'Add a bio so friends know what you study.';
+ $('#pStats').innerHTML=`<div class="stat"><span class="num">${s.st}</span><span>Day streak</span></div><div class="stat"><span class="num">${fmtH(s.wk*60)}</span><span>This week</span></div><div class="stat"><span class="num" style="color:${s.tier.c}">${esc(s.tier.n)}</span><span>Rank</span></div>`;
+ const mx=Math.max(m.goal||60,...s.by.map(d=>d.m));
+ $('#pWeek').innerHTML=s.by.map(d=>`<div><i class="${d.m?'':'z'}" style="height:${Math.max(4,d.m/mx*100)}%"></i>${esc(d.l)}</div>`).join('');
+ $('#pGrid').innerHTML=s.mine.length?s.mine.map(p=>{const v=pubUrl(p.video_path),im=pubUrl(p.proof_path);return `<div class="g${v||im?'':' nov'}">${v?`<video src="${esc(v)}#t=0.5" muted playsinline preload="metadata"></video>`:im?`<img src="${esc(im)}" alt="">`:fmtH(p.minutes)}<span>${fmtH(p.minutes)}${p.verified?'':' · missed'}</span></div>`}).join(''):`<p class="muted" style="padding:6px 14px 0">Your sessions show up here. Tap Lock in to start one.</p>`;
+}
+function renderAll(){top();renderFeed();renderRanks();renderPeople();renderProfile();renderGoals();if(S.rk==='groups')renderGroups()}
+
+/* ---------- lock in ---------- */
+const GOALS=[[25,'25m'],[45,'45m'],[60,'1h'],[90,'1h 30m'],[120,'2h'],[2,'Test (2 min)']];
+function renderGoals(){$('#goals').innerHTML=GOALS.map(([v,l])=>`<button data-g="${v}" aria-pressed="${S.goal===v}">${l}</button>`).join('');$('#subjList').innerHTML=[...new Set(stats().mine.map(p=>p.subject))].map(s=>`<option value="${esc(s)}">`).join('')}
+const RULES_T='At a random moment we\'ll ask for a quick photo of your desk. You get 2 minutes. Miss it and the session won\'t count toward your rank.';
+const RULES_C='Prop your phone so the camera sees you and your desk, and keep Locked In open on screen. We grab a frame every few seconds and turn it into a time-lapse. Nothing is posted until you choose to.';
+function setCam(on){S.cam=on;LS.set('cam',on);$('#camMode').checked=on;$('#startBtn').innerHTML=on?`${ic('video')}Lock in and record`:`${ic('lock')}Lock in`;$('#rulesTxt').textContent=on?RULES_C:RULES_T}
+let stream=null,frames=[],capT=0,capMs=2000,wake=null,tick=0;
+const capCv=document.createElement('canvas'),capX=capCv.getContext('2d');
+async function getCam(){stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:720},height:{ideal:1280}},audio:false});const v=$('#camLive');v.srcObject=stream;await v.play().catch(()=>{});$('#camPaused').hidden=true}
+function stopCam(){stream?.getTracks().forEach(t=>t.stop());stream=null;clearInterval(capT);try{wake?.release()}catch{}wake=null}
+async function keepAwake(){try{wake=await navigator.wakeLock?.request('screen')}catch{}}
+function grab(){
+ const v=$('#camLive');if(document.hidden||!v.videoWidth||!stream?.active)return;
+ const sc=Math.min(1,720/Math.max(v.videoWidth,v.videoHeight)),W=Math.round(v.videoWidth*sc/2)*2,H=Math.round(v.videoHeight*sc/2)*2;
+ if(capCv.width!==W||capCv.height!==H){capCv.width=W;capCv.height=H}
+ capX.drawImage(v,0,0,W,H);capCv.toBlob(b=>{if(!b)return;frames.push(b);if(frames.length>1400){frames=frames.filter((_,i)=>i%2===0);capMs*=2;clearInterval(capT);capT=setInterval(grab,capMs)}},'image/jpeg',.7);
+}
+function startCapture(goalMin){capMs=Math.min(15000,Math.max(1000,goalMin*60000/700));clearInterval(capT);capT=setInterval(grab,capMs);setTimeout(grab,800)}
+async function start(){
+ const subj=$('#subj').value.trim()||'Study session',g=S.goal;
+ if(S.cam){
+  if(!navigator.mediaDevices?.getUserMedia)return toast('This browser can\'t use the camera. Turn off recording to continue.',3800);
+  try{await getCam()}catch(e){return toast('Camera blocked. Allow camera access for this site, or turn off recording.',4200)}
+  frames=[];startCapture(g);keepAwake();
+  S.active={start:Date.now(),goal:g,subj,cam:true,ck:'cam',pingAt:Infinity};
+ }else{const lo=g*60000*.25,hi=g*60000*.75;S.active={start:Date.now(),goal:g,subj,cam:false,pingAt:Date.now()+Math.max(30000,lo+Math.random()*(hi-lo)),ck:null}}
+ saveActive();renderLock();renderFeed();toast(S.cam?'Recording. Get to work.':'Locked in. Put your phone down.');
+}
+function saveActive(){LS.set('active',S.active&&!S.active.cam?S.active:null)}
+function renderLock(){
+ const a=S.active;$('#lockIdle').hidden=!!a;$('#lockRun').hidden=!a;$('#navLock').classList.toggle('run',!!a);$('#navLockT').textContent=a?'Live':'Lock in';
+ clearInterval(tick);if(!a)return;
+ $('#runSubj').textContent=a.subj;$('#camBox').hidden=!a.cam;$('#ringBox').hidden=!!a.cam;$('#testPing').hidden=!!a.cam;
+ const up=()=>{const el=(Date.now()-a.start)/1000,g=a.goal*60,pc=Math.min(1,el/g),mm=Math.floor(el/60),ss=Math.floor(el%60);
+  const txt=`${mm>=60?Math.floor(mm/60)+':'+String(mm%60).padStart(2,'0'):String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`,sub=el>=g?'Goal hit. Keep going or end it.':`of ${fmtH(a.goal)}`;
+  $('#clock').textContent=txt;$('#clockSub').textContent=sub;$('#ringFg').style.strokeDashoffset=326.7*(1-pc);
+  $('#camClock').textContent=txt;$('#camSub').textContent=`${sub} · ${frames.length} frames`;
+  $('#ckStatus').innerHTML=a.cam?`${ic('video')}Recording your session`:a.ck==='ok'?`${ic('check')}Check-in passed`:a.ck==='miss'?`${ic('x')}Check-in missed`:a.ck==='open'?`${ic('cam')}Check-in open now`:`${ic('lock')}Check-in coming at a random time`;
+  $('#ckStatus').style.color=a.cam?'var(--hot)':a.ck==='ok'?'var(--ok)':a.ck==='miss'||a.ck==='open'?'var(--hot)':'';
+  if(a.cam&&(!stream||!stream.active))$('#camPaused').hidden=false;
+  if(!a.cam&&!a.ck&&Date.now()>=a.pingAt)openPing();
+  if(a.ck==='open'){const left=Math.max(0,a.pingAt+120000-Date.now());$('#ckCount').textContent=`${Math.floor(left/60000)}:${String(Math.floor(left%60000/1000)).padStart(2,'0')}`;if(!left){a.ck='miss';saveActive();closeS('#ckScrim');toast('Check-in missed. This session won\'t count toward your rank.',3800)}}
+ };up();tick=setInterval(up,1000);
+}
+function openPing(){const a=S.active;if(!a)return;a.ck='open';if(Date.now()>a.pingAt+120000)a.pingAt=Date.now();saveActive();$('#ckPrev').style.display='none';openS('#ckScrim');try{navigator.vibrate?.([200,100,200])}catch{}}
+function end(){const a=S.active,el=(Date.now()-a.start)/60000;if(el<a.goal){$('#askMsg').textContent=`You're at ${fmtH(el)} of ${fmtH(a.goal)}. Ending now still saves the session.`;openS('#askScrim')}else finish()}
+function setProc(p){const pc=Math.round(p*100);$('#procBar').style.width=pc+'%';$('#procPct').textContent=pc+'%'}
+async function compile(list,prog){
+ if(list.length<4)return null;
+ const FPS=20,max=800,pick=list.length>max?Array.from({length:max},(_,i)=>list[Math.floor(i*list.length/max)]):list;
+ const first=await createImageBitmap(pick[0]),W=first.width,H=first.height,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(first,0,0);first.close?.();
+ const mime=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m));if(!mime||!c.captureStream)return null;
+ const rec=new MediaRecorder(c.captureStream(FPS),{mimeType:mime,videoBitsPerSecond:2500000}),chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};const stopped=new Promise(r=>rec.onstop=r);rec.start(1000);
+ for(let i=0;i<pick.length;i++){const b=await createImageBitmap(pick[i]);x.drawImage(b,0,0,W,H);b.close?.();prog(i/pick.length);await new Promise(r=>setTimeout(r,1000/FPS))}
+ rec.stop();await stopped;const type=mime.split(';')[0];return new File([new Blob(chunks,{type})],'timelapse.'+(type.includes('mp4')?'mp4':'webm'),{type});
+}
+let pending=null,vidFile=null,proofFile=null;
+async function finish(){
+ const a=S.active;clearInterval(tick);closeS('#askScrim');closeS('#ckScrim');
+ const min=Math.max(1,Math.round((Date.now()-a.start)/60000));
+ pending={id:crypto.randomUUID(),started_at:new Date(a.start).toISOString(),minutes:min,subject:a.subj,verified:a.cam||a.ck==='ok',filmed:!!a.cam};
+ vidFile=null;
+ if(a.cam){grab();stopCam();openS('#procScrim');setProc(0);try{vidFile=await compile(frames,setProc)}catch{}closeS('#procScrim');frames=[]}
+ S.active=null;saveActive();renderLock();renderFeed();
+ $('#postSum').innerHTML=`<div><b>${fmtH(min)}</b><span>Locked in</span></div><div><b style="color:${pending.verified?'var(--ok)':'var(--hot)'}">${a.cam?'Filmed':pending.verified?'Passed':'Missed'}</b><span>Proof</span></div><div><b>${min>=25&&pending.verified?'+1':'0'}</b><span>Streak day</span></div>`;
+ const v=$('#vidPrev');if(vidFile){v.src=URL.createObjectURL(vidFile);v.style.display='block';v.play().catch(()=>{});$('#vidLbl').textContent='Swap video'}else{v.style.display='none';$('#vidLbl').textContent='Add a video'}
+ $('#capIn').value='';openS('#postScrim');
+}
+async function up(file,suffix){const ext=(file.type.split('/')[1]||'bin').replace('jpeg','jpg').replace('quicktime','mov');const path=`${S.uid}/${pending.id}${suffix}.${ext}`;const {error}=await sb.storage.from('videos').upload(path,file,{contentType:file.type,upsert:true});if(error)throw error;return path}
+async function savePost(post){
+ if(!pending)return;const b=$('#postBtn'),s=$('#saveBtn');b.disabled=s.disabled=true;b.textContent='Uploading…';
+ const row={...pending,user_id:S.uid,posted:post,caption:$('#capIn').value.trim()};
+ try{if(vidFile)row.video_path=await up(vidFile,'');if(proofFile)row.proof_path=await up(proofFile,'-proof')}catch{toast('Video upload failed. Saving the session without it.',3500)}
+ const {error}=await sb.from('posts').insert(row);b.disabled=s.disabled=false;b.textContent='Post session';
+ if(error)return toast('Couldn\'t save the session. Check your connection and try again.',3800);
+ pending=null;vidFile=null;proofFile=null;closeS('#postScrim');
+ if(post){S.feed='following';$('#fFollow').setAttribute('aria-pressed','true');$('#fDisc').setAttribute('aria-pressed','false')}
+ await loadAll();toast(post?'Session posted.':'Session saved to your account.');if(post)go('home');
+}
+
+/* ---------- navigation + events ---------- */
+const VIEWS=['home','ranks','lock','friends','profile'];
+function go(v){if(!VIEWS.includes(v))v='home';VIEWS.forEach(n=>$('#v-'+n).classList.toggle('on',n===v));document.querySelectorAll('.nav button').forEach(b=>{if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});scrollTo(0,0);if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)}
+document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)});
+addEventListener('hashchange',()=>go(location.hash.slice(1)));
+$('#fFollow').onclick=()=>{S.feed='following';$('#fFollow').setAttribute('aria-pressed','true');$('#fDisc').setAttribute('aria-pressed','false');renderFeed()};
+$('#fDisc').onclick=()=>{S.feed='discover';$('#fDisc').setAttribute('aria-pressed','true');$('#fFollow').setAttribute('aria-pressed','false');renderFeed()};
+$('#refresh').onclick=()=>loadAll().then(()=>toast('Feed updated.')).catch(()=>toast('Couldn\'t refresh.'));
+document.addEventListener('click',async e=>{
+ const og=e.target.closest('[data-og]');if(og){S.og=og.dataset.og;renderGroups();scrollTo(0,0);return}
+ const id=e.target.closest('button')?.id;
+ if(id==='gBack'){S.og=null;renderGroups();return}if(id==='newGrp'){openCreate();return}if(id==='joinBtn'){joinGroup();return}if(id==='gLock'){go('lock');return}if(id==='gLeave'){leaveGroup();return}
+ if(id==='gCopy'){const c=e.target.closest('button').textContent;navigator.clipboard?.writeText(c).then(()=>toast('Code copied.'),()=>toast('Code: '+c));return}
+ const f=e.target.closest('[data-f]');if(f){const fid=f.dataset.f;
+  if(isS(fid)){S.sf.has(fid)?S.sf.delete(fid):S.sf.add(fid);LS.set('sf',[...S.sf])}
+  else if(S.follows.has(fid)){S.follows.delete(fid);sb.from('follows').delete().match({follower:S.uid,following:fid}).then(()=>{})}
+  else{S.follows.add(fid);sb.from('follows').insert({follower:S.uid,following:fid}).then(()=>{})}
+  renderFeed();renderPeople();renderRanks();toast((isS(fid)?S.sf.has(fid):S.follows.has(fid))?'Following':'Unfollowed');return}
+ const r=e.target.closest('[data-r]');if(r){const pid=r.dataset.r,sp=r.querySelector('span');let on;
+  if(isS(pid)){S.sresp[pid]=!S.sresp[pid];on=S.sresp[pid];LS.set('sresp',S.sresp)}
+  else{on=!S.resp.has(pid);on?S.resp.add(pid):S.resp.delete(pid);S.rc.set(pid,(S.rc.get(pid)||0)+(on?1:-1));on?sb.from('respects').insert({user_id:S.uid,post_id:pid}).then(()=>{}):sb.from('respects').delete().match({user_id:S.uid,post_id:pid}).then(()=>{})}
+  sp.textContent=+sp.textContent+(on?1:-1);r.setAttribute('aria-pressed',on);return}
+ const g=e.target.closest('[data-g]');if(g){S.goal=+g.dataset.g;renderGoals()}
+});
+$('#startBtn').onclick=start;$('#endBtn').onclick=end;$('#askYes').onclick=finish;$('#askNo').onclick=()=>closeS('#askScrim');
+$('#testPing').onclick=()=>{if(S.active&&!S.active.ck){S.active.pingAt=Date.now();openPing()}else toast('Check-in already done for this session.')};
+$('#camResume').onclick=async()=>{try{await getCam();keepAwake();if(!capT)startCapture(S.active.goal)}catch{toast('Camera still blocked. Check your browser\'s camera permission.',3800)}};
+$('#ckFile').onchange=e=>{const fl=e.target.files[0];e.target.value='';if(!fl||!S.active)return;proofFile=fl;const pv=$('#ckPrev');pv.src=URL.createObjectURL(fl);pv.style.display='block';S.active.ck='ok';saveActive();setTimeout(()=>closeS('#ckScrim'),700);toast('Verified. Back to work.')};
+$('#vidFile').onchange=e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;if(fl.size>50*1024*1024)return toast('That video is over 50 MB. Try a shorter clip.',3500);vidFile=fl;const v=$('#vidPrev');v.src=URL.createObjectURL(fl);v.style.display='block';v.play().catch(()=>{});$('#vidLbl').textContent='Swap video'};
+$('#postBtn').onclick=()=>savePost(true);$('#saveBtn').onclick=()=>savePost(false);$('#postX').onclick=()=>savePost(false);
+$('#editBtn').onclick=()=>{const m=S.me;$('#eName').value=m.name;$('#eHandle').value=m.handle||'';$('#eBio').value=m.bio||'';$('#eGoal').value=m.goal||120;openS('#editScrim')};
+$('#editX').onclick=()=>closeS('#editScrim');
+$('#eSave').onclick=async()=>{const upd={name:$('#eName').value.trim()||'Member',handle:($('#eHandle').value.trim()||S.me.handle).replace(/[^\w.]/g,'').toLowerCase(),bio:$('#eBio').value.trim(),goal:+$('#eGoal').value};const {error}=await sb.from('profiles').update(upd).eq('id',S.uid);if(error)return toast(String(error.code)==='23505'?'That username is taken.':'Couldn\'t save. Try again.');closeS('#editScrim');await loadAll();toast('Profile saved.')};
+$('#outBtn').onclick=async()=>{if(S.active)return toast('End your session before logging out.');await sb.auth.signOut();location.hash='';location.reload()};
+$('#q').oninput=renderPeople;$('#rkMine').onclick=()=>setRk('mine');$('#rkGroups').onclick=()=>setRk('groups');
+$('#grpX').onclick=()=>closeS('#grpScrim');$('#gCreate').onclick=createGroup;
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='joinCode')joinGroup()});
+$('#copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(location.origin+location.pathname);toast('Link copied.')}catch{toast(location.origin+location.pathname,5000)}};
+$('#camMode').onchange=e=>setCam(e.target.checked);
+document.addEventListener('visibilitychange',async()=>{if(document.hidden||!S.active)return;renderLock();if(S.active.cam){keepAwake();if(!stream||!stream.active){try{await getCam()}catch{$('#camPaused').hidden=false}}}});
+addEventListener('beforeunload',e=>{if(S.active?.cam){e.preventDefault();e.returnValue=''}});
+
+/* ---------- auth ---------- */
+let signup=true;
+function setAuthMode(s){signup=s;$('#nameField').hidden=!s;$('#aBtn').textContent=s?'Create account':'Log in';$('#aSwT').textContent=s?'Already have an account?':'New to Locked In?';$('#aSwB').textContent=s?'Log in':'Create account';$('#aPass').autocomplete=s?'new-password':'current-password';$('#aErr').textContent='';$('#aErr').style.color=''}
+$('#aSwB').onclick=()=>setAuthMode(!signup);
+$('#authForm').onsubmit=async e=>{
+ e.preventDefault();const email=$('#aEmail').value.trim(),password=$('#aPass').value,name=$('#aName').value.trim();
+ if(!/^\S+@\S+\.\S+$/.test(email))return $('#aErr').textContent='Enter a valid email.';
+ if(password.length<6)return $('#aErr').textContent='Password needs at least 6 characters.';
+ if(signup&&!name)return $('#aErr').textContent='Add your name so friends can find you.';
+ $('#aBtn').disabled=true;$('#aErr').textContent='';
+ const res=signup?await sb.auth.signUp({email,password,options:{data:{name},emailRedirectTo:location.origin+location.pathname}}):await sb.auth.signInWithPassword({email,password});
+ $('#aBtn').disabled=false;
+ if(res.error)return $('#aErr').textContent=res.error.message;
+ if(signup&&!res.data.session){setAuthMode(false);$('#aErr').style.color='var(--ok)';$('#aErr').textContent='Check your email to confirm your account, then log in here.'}
+};
+async function enter(session){
+ S.uid=session.user.id;$('#authView').hidden=true;$('#shell').hidden=false;
+ setCam(S.cam);renderGoals();go(location.hash.slice(1)||'home');
+ try{await loadAll()}catch(e){toast('Couldn\'t load your data. Pull to refresh.',3500)}
+ if(S.active&&!S.active.cam)renderLock();
+}
+(async()=>{
+ if(!window.supabase||!CFG.url||!CFG.key||CFG.url.includes('YOUR_')){$('#setupView').hidden=false;return}
+ sb=supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true}});
+ setAuthMode(true);
+ const {data}=await sb.auth.getSession();
+ if(data.session)enter(data.session);else $('#authView').hidden=false;
+ sb.auth.onAuthStateChange((ev,session)=>{if(ev==='SIGNED_IN'&&session&&!S.uid)enter(session)});
+})();
+}
+</script>
+</body>
+</html>

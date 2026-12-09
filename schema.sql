@@ -1,0 +1,116 @@
+-- Locked In: database setup. Run once in Supabase > SQL Editor.
+
+create table if not exists public.profiles (
+  id uuid primary key references auth.users on delete cascade,
+  name text not null default 'New member',
+  handle text unique,
+  bio text not null default '',
+  goal int not null default 120,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.posts (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  subject text not null default 'Study session',
+  minutes int not null check (minutes > 0),
+  verified boolean not null default false,
+  filmed boolean not null default false,
+  caption text not null default '',
+  video_path text,
+  proof_path text,
+  posted boolean not null default true,
+  started_at timestamptz not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists posts_started_idx on public.posts (started_at desc);
+
+create table if not exists public.follows (
+  follower uuid not null references public.profiles(id) on delete cascade,
+  following uuid not null references public.profiles(id) on delete cascade,
+  primary key (follower, following)
+);
+
+create table if not exists public.respects (
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  post_id uuid not null references public.posts(id) on delete cascade,
+  primary key (user_id, post_id)
+);
+
+create table if not exists public.groups (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  stakes text not null default '',
+  code text unique not null,
+  owner uuid not null references public.profiles(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.group_members (
+  group_id uuid not null references public.groups(id) on delete cascade,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  primary key (group_id, user_id)
+);
+
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+
+alter table public.profiles enable row level security;
+alter table public.posts enable row level security;
+alter table public.follows enable row level security;
+alter table public.respects enable row level security;
+alter table public.groups enable row level security;
+alter table public.group_members enable row level security;
+
+create policy "profiles readable" on public.profiles for select to authenticated using (true);
+create policy "own profile insert" on public.profiles for insert to authenticated with check (auth.uid() = id);
+create policy "own profile update" on public.profiles for update to authenticated using (auth.uid() = id);
+
+create policy "posts readable" on public.posts for select to authenticated using (posted or user_id = auth.uid());
+create policy "own posts insert" on public.posts for insert to authenticated with check (user_id = auth.uid());
+create policy "own posts update" on public.posts for update to authenticated using (user_id = auth.uid());
+create policy "own posts delete" on public.posts for delete to authenticated using (user_id = auth.uid());
+
+create policy "follows readable" on public.follows for select to authenticated using (true);
+create policy "own follows insert" on public.follows for insert to authenticated with check (follower = auth.uid());
+create policy "own follows delete" on public.follows for delete to authenticated using (follower = auth.uid());
+
+create policy "respects readable" on public.respects for select to authenticated using (true);
+create policy "own respects insert" on public.respects for insert to authenticated with check (user_id = auth.uid());
+create policy "own respects delete" on public.respects for delete to authenticated using (user_id = auth.uid());
+
+create policy "groups readable" on public.groups for select to authenticated using (true);
+create policy "own groups insert" on public.groups for insert to authenticated with check (owner = auth.uid());
+create policy "owner updates group" on public.groups for update to authenticated using (owner = auth.uid());
+create policy "owner deletes group" on public.groups for delete to authenticated using (owner = auth.uid());
+
+create policy "members readable" on public.group_members for select to authenticated using (true);
+create policy "join self or owner adds" on public.group_members for insert to authenticated
+  with check (user_id = auth.uid() or exists (select 1 from public.groups g where g.id = group_id and g.owner = auth.uid()));
+create policy "leave self or owner removes" on public.group_members for delete to authenticated
+  using (user_id = auth.uid() or exists (select 1 from public.groups g where g.id = group_id and g.owner = auth.uid()));
+
+-- New sign-ups get a profile automatically.
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare base text;
+begin
+  base := lower(regexp_replace(split_part(new.email, '@', 1), '[^a-zA-Z0-9_.]', '', 'g'));
+  insert into public.profiles (id, name, handle)
+  values (new.id,
+          coalesce(nullif(new.raw_user_meta_data->>'name', ''), split_part(new.email, '@', 1)),
+          base || substr(md5(new.id::text), 1, 4));
+  return new;
+end $$;
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- Video + photo storage (public links, each person writes only their own folder).
+insert into storage.buckets (id, name, public) values ('videos', 'videos', true)
+  on conflict (id) do nothing;
+create policy "videos read" on storage.objects for select to authenticated using (bucket_id = 'videos');
+create policy "own folder upload" on storage.objects for insert to authenticated
+  with check (bucket_id = 'videos' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "own folder delete" on storage.objects for delete to authenticated
+  using (bucket_id = 'videos' and (storage.foldername(name))[1] = auth.uid()::text);

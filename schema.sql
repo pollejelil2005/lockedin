@@ -128,3 +128,47 @@ drop policy if exists "own posts update" on public.posts;
 create policy "own posts update" on public.posts for update to authenticated
   using (user_id = auth.uid())
   with check (user_id = auth.uid() and (posted = false or created_at > now() - interval '24 hours'));
+
+-- v4: private accounts, follow requests, deleting videos.
+alter table public.profiles add column if not exists private boolean not null default false;
+alter table public.follows add column if not exists approved boolean not null default true;
+
+drop policy if exists "own follows insert" on public.follows;
+create policy "own follows insert" on public.follows for insert to authenticated
+  with check (follower = auth.uid() and (approved = false
+    or not exists (select 1 from public.profiles pr where pr.id = following and pr.private)));
+drop policy if exists "own follows delete" on public.follows;
+create policy "own follows delete" on public.follows for delete to authenticated
+  using (follower = auth.uid() or following = auth.uid());
+drop policy if exists "approve requests" on public.follows;
+create policy "approve requests" on public.follows for update to authenticated
+  using (following = auth.uid()) with check (following = auth.uid());
+revoke update on public.follows from authenticated;
+grant update (approved) on public.follows to authenticated;
+
+drop policy if exists "posts readable" on public.posts;
+create policy "posts readable" on public.posts for select to authenticated using (
+  posts.user_id = auth.uid() or (posts.posted and (
+    not exists (select 1 from public.profiles pr where pr.id = posts.user_id and pr.private)
+    or exists (select 1 from public.follows f where f.follower = auth.uid() and f.following = posts.user_id and f.approved))));
+
+revoke update on public.posts from authenticated;
+grant update (posted, caption, video_path, thumb_path, proof_path) on public.posts to authenticated;
+drop policy if exists "own posts update" on public.posts;
+create policy "own posts update" on public.posts for update to authenticated
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid()
+    and (video_path is null or split_part(video_path, '/', 1) = auth.uid()::text)
+    and (thumb_path is null or split_part(thumb_path, '/', 1) = auth.uid()::text)
+    and (proof_path is null or split_part(proof_path, '/', 1) = auth.uid()::text));
+create or replace function public.posts_24h_guard() returns trigger language plpgsql as $$
+begin
+  if new.posted and not old.posted and old.created_at < now() - interval '24 hours' then
+    raise exception 'This session is over 24 hours old and can''t be posted.';
+  end if;
+  return new;
+end $$;
+drop trigger if exists posts_24h_guard on public.posts;
+create trigger posts_24h_guard before update on public.posts
+  for each row execute function public.posts_24h_guard();
+notify pgrst, 'reload schema';

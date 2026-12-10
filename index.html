@@ -312,13 +312,17 @@ textarea.inp{height:86px;padding:12px 14px;resize:vertical}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:130px;padding:8px 0 4px}
 .week div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;font-size:12px;color:var(--mute)}
 .week i{display:block;width:100%;max-width:30px;border-radius:8px;background:var(--brand);min-height:4px}.week i.z{background:var(--card2)}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 -14px}
-.grid .g{position:relative;aspect-ratio:3/4;background:var(--media);overflow:hidden}.grid video,.grid img{width:100%;height:100%;object-fit:cover;display:block}
-.grid .g span{position:absolute;left:6px;bottom:6px;color:#fff;font-weight:700;font-size:12px;text-shadow:0 1px 4px rgb(0 0 0/.7)}
-.grid button.g{width:100%;text-align:left;cursor:pointer}.grid .g .pl{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:rgb(0 0 0/.55);display:grid;place-items:center;color:#fff}.grid .g .pl svg{width:13px;height:13px}
+.gridhd{display:flex;align-items:baseline;justify-content:space-between;margin:26px 0 12px}.gridhd h3{font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin:0 -16px}
+.grid .g{position:relative;display:block;width:100%;aspect-ratio:4/5;background:var(--card2);overflow:hidden;cursor:pointer;border-radius:0}
+.grid video,.grid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.grid .g .len{position:absolute;left:8px;bottom:7px;display:inline-flex;align-items:center;gap:4px;color:#fff;font-weight:600;font-size:12.5px;text-shadow:0 1px 3px rgb(0 0 0/.55)}.grid .g .len svg{width:12px;height:12px}
+.grid .g .badge{position:absolute;top:7px;left:7px;padding:3px 8px;border-radius:999px;background:rgb(0 0 0/.55);color:#fff;font-size:11px;font-weight:600;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.grid .g.nov .len{color:var(--ink);text-shadow:none}.grid .g.nov .mk{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);opacity:.55}.grid .g.nov .mk svg{width:20px;height:28px}
+.grid .g.nov .badge{background:var(--bg);color:var(--ink);border:1px solid var(--line);-webkit-backdrop-filter:none;backdrop-filter:none}
+.grid .g.vid{background:var(--media)}
+.grid .g:active{opacity:.8}
 .tdotm{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
-.grid .g.nov span{color:var(--mute);text-shadow:none;font:600 11px Inter,sans-serif}
-.grid .g.nov{display:grid;place-items:center;color:var(--mute);font:700 17px var(--num);background:var(--card2)}
 .editb{height:38px;padding:0 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:600;display:inline-flex;align-items:center;gap:6px}.editb svg{width:17px;height:17px}
 </style>
 <section class="view" id="v-profile" aria-label="Account">
@@ -327,7 +331,8 @@ textarea.inp{height:86px;padding:12px 14px;resize:vertical}
  <div style="height:14px"></div>
  <div class="stats" id="pStats"></div>
  <div class="card"><h3>Last 7 days</h3><div class="week" id="pWeek"></div></div>
- <div class="card"><h3>Your sessions</h3><div class="grid" id="pGrid"></div><div style="height:12px"></div></div>
+ <div class="gridhd"><h3>Sessions</h3><span class="muted small" id="pCount"></span></div>
+ <div class="grid" id="pGrid"></div>
 </section>
 
 <style>
@@ -632,9 +637,11 @@ function renderProfile(){
  $('#pStats').innerHTML=`<div class="stat"><span class="num">${s.st}</span><span>Day streak</span></div><div class="stat"><span class="num">${fmtH(s.wk*60)}</span><span>This week</span></div><div class="stat"><span class="num" style="color:${s.tier.c}">${esc(s.tier.n)}</span><span>Rank</span></div>`;
  const mx=Math.max(m.goal||60,...s.by.map(d=>d.m));
  $('#pWeek').innerHTML=s.by.map(d=>`<div><i class="${d.m?'':'z'}" style="height:${Math.max(4,d.m/mx*100)}%"></i>${esc(d.l)}</div>`).join('');
- $('#pGrid').innerHTML=s.mine.length?s.mine.map(p=>{const v=pubUrl(p.video_path),th=pubUrl(p.thumb_path),im=pubUrl(p.proof_path);
-  const media=v?`<video src="${esc(v)}${th?'':'#t=0.1'}"${th?` poster="${esc(th)}"`:''} muted loop playsinline preload="metadata"></video><i class="pl">${ic('play')}</i>`:im?`<img src="${esc(im)}" alt="">`:fmtH(p.minutes);
-  return `<button class="g${v||im?'':' nov'}" data-pv="${esc(p.id)}" aria-label="Open your ${esc(fmtH(p.minutes))} ${esc(p.subject)} session">${media}<span>${fmtH(p.minutes)}${p.verified?'':' · missed'}${p.posted?'':leftToPost(p)>0?` · ${Math.ceil(leftToPost(p)/36e5)}h to post`:' · saved'}</span></button>`}).join(''):`<p class="muted" style="padding:6px 14px 0">Your sessions show up here. Tap Lock in to start one.</p>`;
+ $('#pCount').textContent=s.mine.length?`${s.mine.length} ${s.mine.length===1?'session':'sessions'}`:'';
+ $('#pGrid').innerHTML=s.mine.length?s.mine.map(p=>{const v=pubUrl(p.video_path),th=pubUrl(p.thumb_path),im=pubUrl(p.proof_path),left=leftToPost(p);
+  const media=v?`<video src="${esc(v)}${th?'':'#t=0.1'}"${th?` poster="${esc(th)}"`:''} muted loop playsinline preload="metadata"></video>`:im?`<img src="${esc(im)}" alt="">`:`<span class="mk"><svg aria-hidden="true"><use href="#i-logo"/></svg></span>`;
+  const badge=!p.verified?'Missed':!p.posted?(left>0?`Post · ${Math.ceil(left/36e5)}h left`:'Saved'):'';
+  return `<button class="g${v||im?' vid':' nov'}" data-pv="${esc(p.id)}" aria-label="Open your ${esc(fmtH(p.minutes))} ${esc(p.subject)} session">${media}${badge?`<span class="badge">${badge}</span>`:''}<span class="len">${v?ic('play'):''}${fmtH(p.minutes)}</span></button>`}).join(''):`<p class="muted" style="padding:6px 16px 0;grid-column:1/-1">Your sessions show up here. Tap Lock in to start one.</p>`;
  document.querySelectorAll('#pGrid video').forEach(el=>vis.observe(el));
 }
 function renderAll(){top();renderFeed();renderRanks();renderPeople();renderProfile();renderGoals();if(S.rk==='groups')renderGroups()}

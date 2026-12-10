@@ -199,6 +199,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 </style>
 <section class="view on" id="v-home" aria-label="Feed">
  <div class="seg" role="group" aria-label="Feed"><button id="fFollow" aria-pressed="true">Following</button><button id="fSchool" aria-pressed="false" hidden>My school</button><button id="fDisc" aria-pressed="false">Discover</button></div>
+ <div id="recapWrap" hidden><div class="rowh"><b>Recaps</b><span class="small muted" id="recapCount"></span></div><div class="recaps" id="recapRow"></div></div>
  <div class="rowh"><b>Locked in now</b><button class="ib" id="refresh" aria-label="Refresh feed"><svg class="i"><use href="#i-refresh"/></svg></button></div>
  <div class="live" id="liveRow"></div>
  <div id="feed"></div>
@@ -387,6 +388,30 @@ body{transition:background-color .25s ease,color .25s ease}
 .sum div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}.sum b{display:block;font:700 18px var(--num);letter-spacing:-.02em}.sum span{font-size:12px;color:var(--mute)}
 .prev{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:16px;background:#000;display:none;margin-bottom:10px}
 .btns{display:grid;gap:10px;margin-top:6px}
+.recaps{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 14px;scrollbar-width:none}.recaps::-webkit-scrollbar{display:none}
+.rcap{display:flex;flex-direction:column;align-items:center;gap:6px;width:66px;flex:none;font-size:12px;font-weight:600}.rcap .av{width:62px;height:62px;font-size:20px;box-shadow:0 0 0 2px var(--bg),0 0 0 4.5px var(--ink)}.rcap.seen .av{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--line)}.rcap span{max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rcbtn{position:absolute;right:10px;bottom:10px;z-index:2;display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px;border-radius:999px;background:rgb(255 255 255/.92);color:#0A0A0A;font-size:13px;font-weight:700}.rcbtn svg{width:13px;height:13px}
+.ratimer{display:flex;align-items:baseline;gap:10px;margin:0 0 16px}.ratimer .num{font-size:40px}.ratimer span:last-child{color:var(--mute);font-size:14px}
+.recorder,.reels{position:fixed;inset:0;z-index:72;background:#000;color:#fff;animation:fade .2s ease}
+.recorder video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#recLive{transform:scaleX(-1)}
+.rtop{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:calc(12px + var(--safeT)) 14px 10px;background:linear-gradient(rgb(0 0 0/.45),transparent)}
+.rib{width:42px;height:42px;border-radius:50%;background:rgb(0 0 0/.45);color:#fff;display:grid;place-items:center}.rib svg{width:20px;height:20px}
+.rpill{padding:7px 12px;border-radius:999px;background:rgb(0 0 0/.5);font-size:13px;font-weight:700}
+.rprog{position:absolute;left:14px;right:14px;top:calc(62px + var(--safeT));height:4px;border-radius:99px;background:rgb(255 255 255/.25);overflow:hidden;z-index:3}.rprog i{display:block;height:100%;width:0;background:#fff}
+.rbot{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;flex-direction:column;align-items:center;gap:12px;padding:30px 20px calc(26px + var(--safeB));background:linear-gradient(transparent,rgb(0 0 0/.55))}
+.rhint{margin:0;text-align:center;font-size:14.5px;font-weight:600;max-width:300px;text-shadow:0 1px 3px rgb(0 0 0/.6)}.rtime{font-size:22px}
+.rbtn{width:78px;height:78px;border-radius:50%;border:5px solid #fff;display:grid;place-items:center}.rbtn span{width:58px;height:58px;border-radius:50%;background:#EF4444;transition:all .2s ease}.rbtn.on span{width:28px;height:28px;border-radius:8px}.rbtn:disabled{opacity:.35}
+.rrev{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:420px}.rrev .cta.ghost{background:rgb(255 255 255/.16);color:#fff;border-color:transparent}.rrev .cta:not(.ghost){background:#fff;color:#0A0A0A}
+.reels .rtop{padding-left:18px}.reels .rtop b{font-size:18px}
+.rtrack{position:absolute;inset:0;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain}.rtrack::-webkit-scrollbar{display:none}
+.reel{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;background:#000}.reel video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.reel .rinfo{position:absolute;left:16px;right:16px;bottom:calc(30px + var(--safeB));z-index:2;display:flex;flex-direction:column;gap:10px;text-shadow:0 1px 3px rgb(0 0 0/.6)}
+.reel .rwho{display:flex;align-items:center;gap:10px}.reel .rwho .av{width:40px;height:40px;font-size:14px;background:#fff;color:#0A0A0A}.reel .rwho b{display:block;font-size:15.5px}.reel .rwho span{font-size:12.5px;opacity:.85}
+.reel .rsess{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.reel .rchip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:rgb(255 255 255/.18);font-size:13px;font-weight:600;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.reel .rchip svg{width:14px;height:14px}
+.reel .rsess button{padding:6px 12px;border-radius:999px;background:#fff;color:#0A0A0A;font-size:13px;font-weight:700}
+.reel .rbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgb(255 255 255/.2);z-index:2}.reel .rbar i{display:block;height:100%;width:0;background:#fff}
+.reel .rsnd{position:absolute;top:calc(70px + var(--safeT));right:14px;z-index:3;padding:8px 12px;border-radius:999px;background:rgb(0 0 0/.55);font-size:13px;font-weight:700;color:#fff}
+.reel .rpaused{position:absolute;inset:0;display:grid;place-items:center;z-index:1;pointer-events:none}.reel .rpaused svg{width:64px;height:64px;color:#fff;opacity:.85}
 .cmp{margin:2px 0 18px}
 .today{display:flex;align-items:baseline;justify-content:space-between;margin:2px 0 10px}.today b{font-size:12px;letter-spacing:.08em;text-transform:uppercase}.today span{font-size:13px;color:var(--mute);font-weight:600}
 .avrow{display:flex;gap:12px;overflow-x:auto;padding:4px 4px 14px;scrollbar-width:none}.avrow::-webkit-scrollbar{display:none}
@@ -472,6 +497,7 @@ body{transition:background-color .25s ease,color .25s ease}
  <div class="sum" id="viewSum"></div>
  <p id="viewCap" style="margin:0"></p>
  <div id="viewAct"></div>
+ <div id="viewRecap"></div>
  <div id="viewDel"></div>
 </div></div>
 <div class="scrim" id="delScrim" role="dialog" aria-modal="true" aria-labelledby="delT"><div class="sheet">
@@ -516,6 +542,28 @@ body{transition:background-color .25s ease,color .25s ease}
  <p class="lead2">Join your school's community to see who's grinding on campus and race the other school every week.</p>
  <div class="btns"><button class="cta" data-pick-school="uottawa">University of Ottawa</button><button class="cta" data-pick-school="carleton">Carleton University</button><button class="cta ghost" data-pick-school="">I'm not at either</button></div>
 </div></div>
+<div class="scrim" id="recapAsk" role="dialog" aria-modal="true" aria-labelledby="raT"><div class="sheet">
+ <h3 id="raT" style="font-size:24px;margin-bottom:6px">Add a recap?</h3>
+ <p class="muted" style="margin:0 0 14px">Record up to 60 seconds about what you got done this session. It shows up in Recaps for everyone who can see your sessions.</p>
+ <div class="ratimer"><span class="num" id="raLeft">5:00</span><span>left to start recording</span></div>
+ <div class="btns"><button class="cta" id="raGo">Record recap</button><button class="cta ghost" id="raNo">Not this time</button></div>
+</div></div>
+<div class="recorder" id="recorder" hidden role="dialog" aria-modal="true" aria-label="Record your recap">
+ <video id="recLive" muted playsinline autoplay></video>
+ <video id="recPlay" playsinline loop hidden></video>
+ <div class="rtop"><button class="rib" id="recClose" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button><span class="rpill" id="recWin"></span></div>
+ <div class="rprog"><i id="recBar"></i></div>
+ <div class="rbot">
+  <p class="rhint" id="recHint">Say what you studied and what you got done. Up to 60 seconds.</p>
+  <span class="rtime num" id="recTime" hidden>0:00</span>
+  <button class="rbtn" id="recBtn" aria-label="Start recording"><span></span></button>
+  <div class="rrev" id="recRev" hidden><button class="cta ghost" id="recRetake">Retake</button><button class="cta" id="recPost">Post recap</button></div>
+ </div>
+</div>
+<div class="reels" id="reels" hidden role="dialog" aria-modal="true" aria-label="Recaps">
+ <div class="rtop"><b>Recaps</b><button class="rib" id="reelsX" aria-label="Close recaps"><svg class="i"><use href="#i-x"/></svg></button></div>
+ <div class="rtrack" id="reelTrack"></div>
+</div>
 <div class="scrim" id="askScrim" role="dialog" aria-modal="true" aria-labelledby="askT"><div class="sheet">
  <h3 id="askT" style="font-size:22px;margin-bottom:6px">End early?</h3>
  <p class="muted" id="askMsg" style="margin:0 0 16px"></p>
@@ -607,12 +655,13 @@ function cardHTML(p){
  const media=smp?`<canvas data-s="${esc(p.id)}"></canvas>`:vid?`<video src="${esc(vid)}${p.thumb_path?'':'#t=0.1'}"${p.thumb_path?` poster="${esc(pubUrl(p.thumb_path))}"`:''} muted loop playsinline preload="metadata" data-pv="${esc(p.id)}"></video>`:img?`<img src="${esc(img)}" alt="Check-in photo">`:`<div class="novm"></div>`;
  const tag=p.filmed?`<span class="tag l ok">${ic('video')}Filmed</span>`:p.verified===false?`<span class="tag l miss">${ic('x')}Missed check-in</span>`:`<span class="tag l ok">${ic('check')}Verified</span>`;
  return `<article class="post"><div class="ph">${av(name)}<div class="who"><b>${esc(name)} <span class="chip" style="--c:${t.c}">${esc(t.n)}</span>${smp?' <span class="small muted">sample</span>':''}</b><span class="small muted">@${esc(handle)}${schoolShort(prof?.school)?' · '+esc(schoolShort(prof?.school)):''} · ${ago(Date.now()-p.ts)}</span></div>${me?'':smp?`<button class="fbtn${fol?' on':''}" data-f="${esc(uid)}">${fol?'Following':'Follow'}</button>`:fBtn(uid)}</div>
- <div class="media">${media}${tag}<span class="tag r" data-speed>${smp?'x16':''}</span><div class="ov"><div class="big num" data-clock="${min*60}">${fmtH(min)}</div><div class="sub">${esc(smp?p.subj:p.subject)}</div></div></div>
+ <div class="media">${media}${tag}<span class="tag r" data-speed>${smp?'x16':''}</span>${!smp&&p.recap_path?`<button class="rcbtn" data-recap="${esc(p.id)}" aria-label="Watch ${esc(name)}'s recap">${ic('play')}Recap</button>`:''}<div class="ov"><div class="big num" data-clock="${min*60}">${fmtH(min)}</div><div class="sub">${esc(smp?p.subj:p.subject)}</div></div></div>
  <div class="acts"><button data-r="${esc(p.id)}" aria-pressed="${on}">${ic('bolt')}<span>${cnt}</span> Respect</button>${smp?`<span class="small muted" style="margin-left:auto">${p.streak} day streak</span>`:''}</div>
  ${(smp?p.cap:p.caption)?`<div class="cap"><b>${esc(handle)}</b> ${esc(smp?p.cap:p.caption)}</div>`:'<div style="height:10px"></div>'}</article>`;
 }
 function renderFeed(){
  const items=feedItems();
+ renderRecapRow();
  $('#liveRow').innerHTML=S.active?`<div class="p">${av(S.me.name)}You</div>`:`<p class="muted small" style="margin:0">Nobody's locked in right now.</p>`;
  $('#feed').innerHTML=items.length?items.map(cardHTML).join(''):`<div class="empty"><h3>Nobody here yet</h3><p class="muted" style="margin:0">Follow people from Discover or Friends, or lock in and post your first session.</p></div>`;
  hookMedia();
@@ -839,6 +888,9 @@ function openView(id){
  $('#viewCap').textContent=p.caption||'';$('#viewCap').hidden=!p.caption||canPost;
  $('#viewAct').innerHTML=canPost?`<div class="field" style="margin-top:4px"><label for="viewCapIn">Caption</label><input class="inp" id="viewCapIn" maxlength="90" placeholder="What did you get done?" value="${esc(p.caption||'')}"></div><div class="btns"><button class="cta" id="viewPost" data-post="${esc(p.id)}">Post to feed</button></div><p class="small muted" style="text-align:center;margin:10px 0 0">You can post this for ${fmtLeft(left)} more.</p>`
   :mine&&!p.posted?`<p class="small muted" style="margin:6px 0 0">It's been over 24 hours, so this one can't be posted. It stays on your account.</p>`:'';
+ const rl=recapLeft(p);
+ $('#viewRecap').innerHTML=p.recap_path?`<div class="btns" style="margin-top:12px"><button class="cta ghost" data-recap="${esc(p.id)}">${ic('play')}Watch recap</button>${mine?`<button class="link" data-unrecap="${esc(p.id)}">Remove recap</button>`:''}</div>`
+  :mine&&p.posted&&p.verified&&rl>0?`<div class="btns" style="margin-top:12px"><button class="cta" data-rec="${esc(p.id)}">${ic('video')}Record recap · <span data-recleft="${esc(p.id)}">${fmtClock(rl)}</span> left</button></div>`:'';
  const hasMedia=!!(p.video_path||p.proof_path);
  $('#viewDel').innerHTML=mine?`<div class="delrow">${hasMedia?`<button class="delb" data-del="media" data-id="${esc(p.id)}">${ic('trash')}Remove ${p.video_path?'video':'photo'} only</button>`:''}<button class="delb" data-del="all" data-id="${esc(p.id)}">${ic('trash')}Delete session</button></div>`:'';
  openS('#viewScrim');const vv=$('#viewMedia video');if(vv)vv.play().catch(()=>{});
@@ -853,8 +905,69 @@ async function postLater(id){
  const {data,error}=await sb.from('posts').update({posted:true,caption:cap}).eq('id',id).select('id');
  b.disabled=false;b.textContent='Post to feed';
  if(error||!data?.length)return toast(leftToPost(p)<=0?'It\'s been over 24 hours, so this one can\'t be posted.':'Couldn\'t post. Try again.',3500);
- closeView();await loadAll();S.feed='following';$('#fFollow').setAttribute('aria-pressed','true');$('#fDisc').setAttribute('aria-pressed','false');renderFeed();toast('Posted to your feed.');
+ closeView();await loadAll();S.feed='following';$('#fFollow').setAttribute('aria-pressed','true');$('#fDisc').setAttribute('aria-pressed','false');renderFeed();toast('Posted to your feed.');if(p.verified)setTimeout(()=>askForRecap(id),500);
 }
+const RECAP_WIN=5*60e3,REC_MAX=60;
+const recapLeft=p=>p&&p.posted?Date.parse(p.posted_at||p.created_at)+RECAP_WIN-Date.now():0;
+const fmtClock=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`};
+const recapUrl=p=>pubUrl(p.recap_path);
+let raPost=null,raT=0;
+function askForRecap(id){const p=S.posts.find(x=>x.id===id);if(!p||recapLeft(p)<=0||p.recap_path)return;raPost=p;clearTimeout(toast.t);$('#toast').classList.remove('on');const upd=()=>{const l=recapLeft(raPost);$('#raLeft').textContent=fmtClock(l);if(l<=0){clearInterval(raT);closeS('#recapAsk')}};upd();clearInterval(raT);raT=setInterval(upd,500);openS('#recapAsk')}
+let recStream=null,recMR=null,recChunks=[],recBlob=null,recT0=0,recTick=0,recPost=null,recWinT=0,recUrl=null;
+function recMime(){if(!window.MediaRecorder)return null;for(const t of ['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'])if(MediaRecorder.isTypeSupported(t))return t;return ''}
+function recUI(st){$('#recLive').hidden=st==='review';$('#recPlay').hidden=st!=='review';$('#recBtn').hidden=st==='review';$('#recRev').hidden=st!=='review';$('#recHint').hidden=st!=='ready';$('#recTime').hidden=st!=='rec';$('#recBtn').classList.toggle('on',st==='rec');$('#recBtn').setAttribute('aria-label',st==='rec'?'Stop recording':'Start recording');if(st==='ready'){$('#recBar').style.width='0%';$('#recBtn').disabled=false}}
+function recWinTick(){if(!recPost)return;const l=recapLeft(recPost),going=recMR&&recMR.state==='recording';
+ $('#recWin').textContent=recBlob?'Ready to post':going?'Recording':l>0?`Start within ${fmtClock(l)}`:'Recap window closed';
+ if(l<=0&&!going&&!recBlob)$('#recBtn').disabled=true}
+async function openRecorder(id){
+ const p=S.posts.find(x=>x.id===id);if(!p)return;if(recapLeft(p)<=0)return toast('The 5 minute recap window has closed for this session.',3200);
+ if(recMime()===null)return toast('This browser can\'t record video. Try Safari or Chrome.',3200);
+ closeS('#recapAsk');clearInterval(raT);if(!$('#viewScrim').classList.contains('out'))closeView();
+ recPost=p;recBlob=null;recUI('ready');$('#recorder').hidden=false;
+ try{recStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:720},height:{ideal:1280}},audio:true});const v=$('#recLive');v.srcObject=recStream;await v.play().catch(()=>{})}
+ catch(e){closeRecorder();return toast('Camera or microphone is blocked. Allow both for this site and try again.',3800)}
+ clearInterval(recWinT);recWinT=setInterval(recWinTick,500);recWinTick();
+}
+function startRec(){
+ if(!recStream)return;if(recapLeft(recPost)<=0){recWinTick();return toast('The recap window has closed.')}
+ recChunks=[];const mt=recMime();try{recMR=new MediaRecorder(recStream,mt?{mimeType:mt,videoBitsPerSecond:1500000,audioBitsPerSecond:96000}:{})}catch{recMR=new MediaRecorder(recStream)}
+ recMR.ondataavailable=e=>{if(e.data&&e.data.size)recChunks.push(e.data)};
+ recMR.onstop=()=>{clearInterval(recTick);const type=(recMR?.mimeType||mt||'video/webm').split(';')[0];recBlob=new Blob(recChunks,{type});if(!recBlob.size){recBlob=null;recUI('ready');return toast('Nothing was recorded. Try again.')}if(recUrl)URL.revokeObjectURL(recUrl);recUrl=URL.createObjectURL(recBlob);const v=$('#recPlay');v.src=recUrl;recUI('review');recWinTick();v.play().catch(()=>{})};
+ recMR.start(500);recT0=Date.now();recUI('rec');recWinTick();
+ recTick=setInterval(()=>{const sec=(Date.now()-recT0)/1000;$('#recBar').style.width=Math.min(100,sec/REC_MAX*100)+'%';$('#recTime').textContent=`${fmtClock(sec*1000)} / 1:00`;if(sec>=REC_MAX)stopRec()},100);
+}
+function stopRec(){clearInterval(recTick);try{if(recMR&&recMR.state!=='inactive')recMR.stop()}catch{}}
+async function postRecap(){
+ if(!recBlob||!recPost)return;const b=$('#recPost');b.disabled=true;b.textContent='Posting…';
+ const ext=recBlob.type.includes('mp4')?'mp4':'webm',file=new File([recBlob],`recap.${ext}`,{type:recBlob.type||'video/'+ext});
+ try{const path=await up(file,'-recap',recPost.id);const {data,error}=await sb.from('posts').update({recap_path:path}).eq('id',recPost.id).select('id');if(error||!data?.length)throw error||new Error('not saved')}
+ catch(e){console.warn('recap',e);b.disabled=false;b.textContent='Post recap';return toast(/window/i.test(e?.message||'')?'The 5 minute recap window has closed.':'Couldn\'t post your recap. Check your connection and try again.',3800)}
+ b.disabled=false;b.textContent='Post recap';closeRecorder();await loadAll();toast('Recap posted.');
+}
+function closeRecorder(){stopRec();clearInterval(recWinT);recStream?.getTracks().forEach(t=>t.stop());recStream=null;recMR=null;const pv=$('#recPlay');pv.pause();pv.removeAttribute('src');pv.load();if(recUrl){URL.revokeObjectURL(recUrl);recUrl=null}$('#recLive').srcObject=null;$('#recorder').hidden=true;recPost=null;recBlob=null}
+async function removeRecap(id){const p=S.posts.find(x=>x.id===id);if(!p?.recap_path)return;try{const {data,error}=await sb.storage.from('videos').remove([p.recap_path]);if(error||!data?.length)throw error||new Error('not removed');const r=await sb.from('posts').update({recap_path:null}).eq('id',id);if(r.error)throw r.error}catch(e){return toast('Couldn\'t remove the recap. Try again.')}closeView();await loadAll();toast('Recap removed.')}
+function recapList(){return S.posts.filter(p=>p.recap_path&&p.posted&&Date.now()-Date.parse(p.recap_at||p.posted_at||p.started_at)<7*864e5).sort((a,b)=>{const fa=a.user_id===S.uid||S.follows.has(a.user_id),fb=b.user_id===S.uid||S.follows.has(b.user_id);return (fb-fa)||Date.parse(b.recap_at||b.started_at)-Date.parse(a.recap_at||a.started_at)})}
+function renderRecapRow(){const L=recapList(),seen=new Set(LS.get('seenRecaps',[]));$('#recapWrap').hidden=!L.length;$('#recapCount').textContent=L.length?`${L.length} this week`:'';
+ $('#recapRow').innerHTML=L.slice(0,30).map(p=>{const nm=p.user_id===S.uid?S.me.name:nameOf(p.user_id);return `<button class="rcap${seen.has(p.id)?' seen':''}" data-recap="${esc(p.id)}" aria-label="Watch ${esc(nm)}'s recap">${av(nm)}<span>${esc(p.user_id===S.uid?'You':nm.split(' ')[0])}</span></button>`}).join('')}
+const reelObs=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector('video');if(!v)return;if(e.isIntersecting){v.currentTime=0;v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{});e.target.querySelector('.rsnd').hidden=false});const id=e.target.dataset.rid,seen=new Set(LS.get('seenRecaps',[]));seen.add(id);LS.set('seenRecaps',[...seen].slice(-300))}else v.pause()}),{threshold:.6});
+function openReels(startId){
+ const L=recapList();if(!L.length)return;let i=Math.max(0,L.findIndex(p=>p.id===startId));
+ $('#reelTrack').innerHTML=L.map(p=>{const pr=S.profiles.get(p.user_id)||{},nm=p.user_id===S.uid?S.me.name:(pr.name||'Someone'),sc=schoolShort(pr.school);
+  return `<section class="reel" data-rid="${esc(p.id)}"><video src="${esc(recapUrl(p))}" playsinline loop preload="metadata"></video><div class="rpaused" hidden>${ic('play')}</div><button class="rsnd" hidden>Tap for sound</button>
+  <div class="rinfo"><div class="rwho">${av(nm)}<div><b>${esc(p.user_id===S.uid?'You':nm)}</b><span>@${esc(pr.handle||'')}${sc?' · '+esc(sc):''} · ${ago(Date.now()-Date.parse(p.recap_at||p.started_at))}</span></div></div>
+  <div class="rsess"><span class="rchip">${ic(p.filmed?'video':'check')}${fmtH(p.minutes)} · ${esc(p.subject||'Study session')}</span><button data-reelpv="${esc(p.id)}">See session</button></div></div><div class="rbar"><i></i></div></section>`}).join('');
+ $('#reels').hidden=false;const tr=$('#reelTrack');
+ tr.querySelectorAll('.reel').forEach(sec=>{reelObs.observe(sec);const v=sec.querySelector('video'),bar=sec.querySelector('.rbar i');v.addEventListener('timeupdate',()=>{if(v.duration)bar.style.width=(v.currentTime/v.duration*100)+'%'})});
+ requestAnimationFrame(()=>{tr.scrollTop=i*tr.clientHeight});renderRecapRow();
+}
+function closeReels(){$('#reelTrack').querySelectorAll('.reel').forEach(sec=>{reelObs.unobserve(sec);const v=sec.querySelector('video');v.pause();v.removeAttribute('src');v.load()});$('#reelTrack').innerHTML='';$('#reels').hidden=true;renderRecapRow()}
+$('#raGo').onclick=()=>{if(raPost)openRecorder(raPost.id)};$('#raNo').onclick=()=>{clearInterval(raT);closeS('#recapAsk')};
+$('#recClose').onclick=closeRecorder;$('#recBtn').onclick=()=>{if(recMR&&recMR.state==='recording')stopRec();else startRec()};
+$('#recRetake').onclick=()=>{const v=$('#recPlay');v.pause();recBlob=null;recUI('ready');recWinTick();if(recapLeft(recPost)<=0)toast('The recap window has closed, so you can\'t retake.',3200)};
+$('#recPost').onclick=postRecap;$('#reelsX').onclick=closeReels;
+$('#reelTrack').addEventListener('click',e=>{const pv=e.target.closest('[data-reelpv]');if(pv){const id=pv.dataset.reelpv;closeReels();openView(id);return}
+ const sec=e.target.closest('.reel');if(!sec)return;const v=sec.querySelector('video');if(e.target.closest('.rsnd')){v.muted=false;v.play().catch(()=>{});e.target.closest('.rsnd').hidden=true;return}
+ if(v.paused){v.play().catch(()=>{});sec.querySelector('.rpaused').hidden=true}else{v.pause();sec.querySelector('.rpaused').hidden=false}});
 let delAsk=null;
 function askDelete(kind,id){
  const p=S.posts.find(x=>x.id===id);if(!p)return;delAsk={kind,id};
@@ -876,6 +989,7 @@ async function doDelete(){
  b.disabled=false;b.textContent=label;delAsk=null;closeS('#delScrim');closeView();await loadAll();
  toast(kind==='all'?'Session deleted.':'Removed for good.');
 }
+setInterval(()=>{document.querySelectorAll('[data-recleft]').forEach(el=>{const p=S.posts.find(x=>x.id===el.dataset.recleft);const l=recapLeft(p);if(l>0)el.textContent=fmtClock(l);else{const b=el.closest('.btns');if(b)b.remove()}})},1000);
 function closeView(){const vv=$('#viewMedia video');if(vv){vv.pause();vv.removeAttribute('src');vv.load()}$('#viewMedia').innerHTML='';closeS('#viewScrim')}
 async function finish(){
  const a=S.active;clearInterval(tick);closeS('#askScrim');closeS('#ckScrim');
@@ -888,7 +1002,7 @@ async function finish(){
  const v=$('#vidPrev');if(vidFile){v.src=URL.createObjectURL(vidFile);v.style.display='block';v.play().catch(()=>{});$('#vidLbl').textContent='Swap video'}else{v.style.display='none';$('#vidLbl').textContent='Add a video'}
  $('#capIn').value='';openS('#postScrim');
 }
-async function up(file,suffix){const ext=(file.type.split('/')[1]||'bin').replace('jpeg','jpg').replace('quicktime','mov');const path=`${S.uid}/${pending.id}${suffix}.${ext}`;const {error}=await sb.storage.from('videos').upload(path,file,{contentType:file.type,upsert:false,cacheControl:'60'});if(error&&!/exist|duplicate|409/i.test((error.message||'')+' '+(error.statusCode||'')))throw error;return path}
+async function up(file,suffix,pid){const ext=(file.type.split('/')[1]||'bin').split(';')[0].replace('jpeg','jpg').replace('quicktime','mov');const path=`${S.uid}/${pid||pending.id}${suffix}.${ext}`;const {error}=await sb.storage.from('videos').upload(path,file,{contentType:file.type,upsert:false,cacheControl:'60'});if(error&&!/exist|duplicate|409/i.test((error.message||'')+' '+(error.statusCode||'')))throw error;return path}
 async function savePost(post){
  if(!pending)return;const b=$('#postBtn'),s=$('#saveBtn');b.disabled=s.disabled=true;b.textContent='Uploading…';
  const row={...pending,user_id:S.uid,posted:post,caption:$('#capIn').value.trim()};
@@ -897,9 +1011,9 @@ async function savePost(post){
  if(proofFile){try{row.proof_path=await up(proofFile,'-proof')}catch(e){console.warn('photo upload',e)}}
  const {error}=await sb.from('posts').insert(row);b.disabled=s.disabled=false;b.textContent='Post session';
  if(error)return toast('Couldn\'t save the session. Check your connection and try again.',3800);
- pending=null;vidFile=null;proofFile=null;thumbFile=null;closeS('#postScrim');
+ const newId=row.id,askRecap=post&&row.verified;pending=null;vidFile=null;proofFile=null;thumbFile=null;closeS('#postScrim');
  if(post){S.feed='following';$('#fFollow').setAttribute('aria-pressed','true');$('#fDisc').setAttribute('aria-pressed','false')}
- await loadAll();toast(post?'Session posted.':'Session saved to your account.');if(post)go('home');
+ await loadAll();toast(post?'Session posted.':'Session saved to your account.');if(post)go('home');if(askRecap)setTimeout(()=>askForRecap(newId),500);
 }
 
 /* ---------- navigation + events ---------- */
@@ -914,6 +1028,9 @@ document.addEventListener('click',async e=>{
  if(e.target.closest('#viewPost')){postLater($('#viewPost').dataset.post);return}
  const del=e.target.closest('[data-del]');if(del){askDelete(del.dataset.del,del.dataset.id);return}
  const pv=e.target.closest('[data-pv]');if(pv){openView(pv.dataset.pv);return}
+ const rc=e.target.closest('[data-recap]');if(rc){e.preventDefault();closeView();openReels(rc.dataset.recap);return}
+ const rec=e.target.closest('[data-rec]');if(rec){openRecorder(rec.dataset.rec);return}
+ const urc=e.target.closest('[data-unrecap]');if(urc){removeRecap(urc.dataset.unrecap);return}
  const cm=e.target.closest('[data-cmp]');if(cm){const [k,act]=cm.dataset.cmp.split('|'),c=cmpState[k];if(c){if(act==='prev')c.off=Math.min(3,c.off+1);else if(act==='next')c.off=Math.max(0,c.off-1);else c.tab=act;cmpRender[k]?.()}return}
  const sj=e.target.closest('[data-sjoin]');if(sj){e.stopPropagation();setSchool(sj.dataset.sjoin);return}
  const os=e.target.closest('[data-os]');if(os){S.os=os.dataset.os||null;renderSchools();scrollTo(0,0);return}

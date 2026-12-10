@@ -183,3 +183,42 @@ insert into public.groups (name, stakes, code, owner, kind)
   select 'Carleton University', '', 'CARLTN', id, 'school' from public.profiles where handle like 'pollejelil%' order by created_at limit 1
   on conflict (code) do nothing;
 notify pgrst, 'reload schema';
+
+-- v6: recaps (a 60 second video you can add within 5 minutes of posting a verified session).
+alter table public.posts add column if not exists recap_path text;
+alter table public.posts add column if not exists recap_at timestamptz;
+alter table public.posts add column if not exists posted_at timestamptz;
+update public.posts set posted_at = created_at where posted and posted_at is null;
+create or replace function public.posts_stamp() returns trigger language plpgsql as $$
+begin
+  if tg_op = 'INSERT' then
+    new.posted_at := case when new.posted then now() else null end;
+    new.recap_path := null; new.recap_at := null;
+    return new;
+  end if;
+  if new.posted and not old.posted then new.posted_at := now(); else new.posted_at := old.posted_at; end if;
+  if new.recap_path is distinct from old.recap_path then
+    if new.recap_path is not null then
+      if not (old.posted and old.verified) then raise exception 'Only posted, verified sessions can have a recap.'; end if;
+      if now() > coalesce(old.posted_at, old.created_at) + interval '8 minutes' then raise exception 'The 5 minute recap window has closed.'; end if;
+      new.recap_at := now();
+    else
+      new.recap_at := null;
+    end if;
+  else
+    new.recap_at := old.recap_at;
+  end if;
+  return new;
+end $$;
+drop trigger if exists posts_stamp on public.posts;
+create trigger posts_stamp before insert or update on public.posts for each row execute function public.posts_stamp();
+grant update (posted, caption, video_path, thumb_path, proof_path, recap_path) on public.posts to authenticated;
+drop policy if exists "own posts update" on public.posts;
+create policy "own posts update" on public.posts for update to authenticated
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid()
+    and (video_path is null or split_part(video_path, '/', 1) = auth.uid()::text)
+    and (thumb_path is null or split_part(thumb_path, '/', 1) = auth.uid()::text)
+    and (proof_path is null or split_part(proof_path, '/', 1) = auth.uid()::text)
+    and (recap_path is null or split_part(recap_path, '/', 1) = auth.uid()::text));
+notify pgrst, 'reload schema';

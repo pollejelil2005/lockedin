@@ -172,3 +172,14 @@ drop trigger if exists posts_24h_guard on public.posts;
 create trigger posts_24h_guard before update on public.posts
   for each row execute function public.posts_24h_guard();
 notify pgrst, 'reload schema';
+
+-- v5: schools (uOttawa, Carleton) as community groups.
+alter table public.profiles add column if not exists school text;
+alter table public.groups add column if not exists kind text not null default 'friends';
+insert into public.groups (name, stakes, code, owner, kind)
+  select 'University of Ottawa', '', 'UOTTAW', id, 'school' from public.profiles where handle like 'pollejelil%' order by created_at limit 1
+  on conflict (code) do nothing;
+insert into public.groups (name, stakes, code, owner, kind)
+  select 'Carleton University', '', 'CARLTN', id, 'school' from public.profiles where handle like 'pollejelil%' order by created_at limit 1
+  on conflict (code) do nothing;
+notify pgrst, 'reload schema';

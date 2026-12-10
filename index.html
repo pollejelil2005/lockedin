@@ -55,6 +55,10 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></symbol>
  <symbol id="i-auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor" stroke="none"/></symbol>
  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+ <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></symbol>
+ <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
+ <symbol id="i-school" viewBox="0 0 24 24"><path d="M2.5 9 12 4.5 21.5 9 12 13.5zM6 11v5c3.5 2.7 8.5 2.7 12 0v-5M21.5 9v6"/></symbol>
  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/></symbol>
  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></symbol>
@@ -165,7 +169,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 </header>
 
 <style>
-.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card2);border-radius:14px;padding:4px;margin:6px 0 14px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--card2);border-radius:14px;padding:4px;margin:6px 0 14px}
 .seg button{height:38px;border-radius:11px;font-weight:600;color:var(--mute)}
 .seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
 .live{display:flex;gap:14px;overflow-x:auto;padding:2px 2px 14px;scrollbar-width:none}.live::-webkit-scrollbar{display:none}
@@ -194,7 +198,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .ib{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:var(--mute)}.ib svg{width:19px;height:19px}
 </style>
 <section class="view on" id="v-home" aria-label="Feed">
- <div class="seg" role="group" aria-label="Feed"><button id="fFollow" aria-pressed="true">Following</button><button id="fDisc" aria-pressed="false">Discover</button></div>
+ <div class="seg" role="group" aria-label="Feed"><button id="fFollow" aria-pressed="true">Following</button><button id="fSchool" aria-pressed="false" hidden>My school</button><button id="fDisc" aria-pressed="false">Discover</button></div>
  <div class="rowh"><b>Locked in now</b><button class="ib" id="refresh" aria-label="Refresh feed"><svg class="i"><use href="#i-refresh"/></svg></button></div>
  <div class="live" id="liveRow"></div>
  <div id="feed"></div>
@@ -223,13 +227,14 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .callout span{display:block;font:400 13.5px/1.4 Inter,sans-serif;opacity:.9;margin-top:4px}
 </style>
 <section class="view" id="v-ranks" aria-label="Ranks">
- <div class="seg" role="group" aria-label="Ranks"><button id="rkMine" aria-pressed="true">My rank</button><button id="rkGroups" aria-pressed="false">Groups</button></div>
+ <div class="seg" role="group" aria-label="Ranks"><button id="rkMine" aria-pressed="true">Friends</button><button id="rkGroups" aria-pressed="false">Groups</button><button id="rkSchools" aria-pressed="false">Schools</button></div>
  <div id="rankMine">
+  <div id="cmpFriends"></div>
   <div class="hero" id="rankHero"></div>
-  <div class="card"><h3>This week's leaderboard</h3><div id="board"></div></div>
   <div class="card"><h3>Ranks</h3><p class="small muted" style="margin:0 0 6px">Ranks come from verified study hours in the last 7 days. Filmed sessions and sessions that pass their check-in count.</p><div id="tiers"></div></div>
  </div>
  <div id="rankGroups" hidden></div>
+ <div id="rankSchools" hidden></div>
 </section>
 
 <style>
@@ -332,6 +337,7 @@ textarea.inp{height:86px;padding:12px 14px;resize:vertical}
  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="editb" id="editBtn"><svg class="i"><use href="#i-edit"/></svg>Edit profile</button><button class="editb" id="themeBtn" aria-label="Change theme"></button><button class="editb" id="tourBtn"><svg class="i"><use href="#i-help"/></svg>How it works</button><button class="editb" id="outBtn"><svg class="i"><use href="#i-out"/></svg>Log out</button></div>
  <div style="height:14px"></div>
  <div class="stats" id="pStats"></div>
+ <div class="stats" id="pStats2"></div>
  <div class="card"><h3>Last 7 days</h3><div class="week" id="pWeek"></div></div>
  <div class="gridhd"><h3>Sessions</h3><span class="muted small" id="pCount"></span></div>
  <div class="grid" id="pGrid"></div>
@@ -381,6 +387,28 @@ body{transition:background-color .25s ease,color .25s ease}
 .sum div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}.sum b{display:block;font:700 18px var(--num);letter-spacing:-.02em}.sum span{font-size:12px;color:var(--mute)}
 .prev{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:16px;background:#000;display:none;margin-bottom:10px}
 .btns{display:grid;gap:10px;margin-top:6px}
+.cmp{margin:2px 0 18px}
+.today{display:flex;align-items:baseline;justify-content:space-between;margin:2px 0 10px}.today b{font-size:12px;letter-spacing:.08em;text-transform:uppercase}.today span{font-size:13px;color:var(--mute);font-weight:600}
+.avrow{display:flex;gap:12px;overflow-x:auto;padding:4px 4px 14px;scrollbar-width:none}.avrow::-webkit-scrollbar{display:none}
+.avrow .av{width:52px;height:52px;flex:none;font-size:17px;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--line)}.avrow .av.in{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}.avrow .av.out{opacity:.35}
+.ctabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);margin:0 0 14px}.ctabs button{height:44px;display:grid;place-items:center;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px}.ctabs button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}.ctabs svg{width:22px;height:22px}
+.wnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.wnav .wl{height:38px;padding:0 18px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:14px;display:inline-flex;align-items:center}.wnav .ib{color:var(--ink)}.wnav .ib:disabled{opacity:.2}
+.ccard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 16px 12px}
+.ctop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.ctop .num{font-size:38px;line-height:1}.ctop .lbl{font-size:12.5px;color:var(--mute);margin-top:6px}.ctop .pos{height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:13.5px;display:inline-flex;align-items:center;flex:none}
+.cmove{font-size:13.5px;font-weight:600;margin:10px 0 2px;color:var(--mute)}
+.chart{position:relative;height:190px;margin:14px 6px 0}.chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.chart .gl{stroke:var(--line);stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+.chart polyline{fill:none;stroke:var(--mute);stroke-opacity:.45;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}.chart polyline.me{stroke:var(--ink);stroke-opacity:1;stroke-width:3.5}
+.chart .pin{position:absolute;transform:translate(-50%,-50%);border-radius:50%}.chart .pin .av{width:26px;height:26px;font-size:10px;box-shadow:0 0 0 2px var(--card)}.chart .pin.me{z-index:2}.chart .pin.me .av{width:32px;height:32px;font-size:12px;box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+.cdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));font-size:12px;font-weight:600;color:var(--mute);text-align:center;margin:10px 0 2px}.cdays .t{color:var(--ink)}
+.lb{margin-top:20px}.lb h4{font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 4px}
+.lbr{display:flex;align-items:center;gap:12px;padding:10px 0 6px}.lbr .n{width:18px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}.lbr .av{width:36px;height:36px;font-size:13px}.lbr .who{flex:1;min-width:0}.lbr .who b{display:block;font-size:15px}.lbr .who span{font-size:12px;color:var(--mute)}.lbr .v{font-weight:700;font-variant-numeric:tabular-nums}
+.lbbar{height:6px;border-radius:99px;background:var(--card2);overflow:hidden;margin:0 0 4px 30px}.lbbar i{display:block;height:100%;border-radius:99px;background:var(--mute);opacity:.6;transition:width .5s cubic-bezier(.2,.8,.2,1)}.lbbar.me i{background:var(--ink);opacity:1}
+.grid .g .who2{position:absolute;top:7px;right:7px;width:24px;height:24px;border-radius:50%;background:rgb(0 0 0/.55);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center}
+.battle{margin-bottom:14px}.lbl2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;margin-bottom:10px}.bt{display:flex;justify-content:space-between;align-items:baseline;margin:4px 0}.bt b{font-size:16px}.bt .num{font-size:22px}
+.bbar{display:flex;gap:3px;height:12px;border-radius:99px;overflow:hidden;margin:10px 0 8px}.bbar i{display:block;min-width:4px}.bbar .b0{background:var(--ink)}.bbar .b1{background:var(--mute);opacity:.55}
+.sico{width:44px;height:44px;border-radius:14px;background:var(--card2);display:grid;place-items:center;flex:none}.sico svg{width:24px;height:24px}
+.ghead .fbtn{flex:none}span.fbtn{display:inline-flex;align-items:center;justify-content:center}
 .lockme{margin-bottom:14px}.lockme svg{color:var(--mute);width:20px;height:20px}
 .lead2{margin:0 0 14px;color:var(--mute);font-size:15px;line-height:1.5}.lead2 b{color:var(--ink)}
 .steps{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px 6px;margin-bottom:12px}.steps h4{margin:0 0 8px;font-size:15px}
@@ -425,6 +453,7 @@ body{transition:background-color .25s ease,color .25s ease}
  <div class="field"><label for="eHandle">Username</label><input class="inp" id="eHandle" maxlength="20" autocapitalize="off"></div>
  <div class="field"><label for="eBio">Bio</label><textarea class="inp" id="eBio" maxlength="120"></textarea></div>
  <div class="field"><label for="eGoal">Daily goal</label><select class="inp" id="eGoal"><option value="30">30 min</option><option value="60">1 hour</option><option value="120">2 hours</option><option value="180">3 hours</option><option value="240">4 hours</option></select></div>
+ <div class="field"><label for="eSchool">School</label><select class="inp" id="eSchool"><option value="">None</option><option value="uottawa">University of Ottawa</option><option value="carleton">Carleton University</option></select></div>
  <label class="tog"><span><b>Private account</b><span class="small muted">Only people you accept can see your sessions. Anyone already following you stays.</span></span><input type="checkbox" id="ePriv"><i></i></label>
  <button class="cta" id="eSave">Save</button>
 </div></div>
@@ -482,6 +511,11 @@ body{transition:background-color .25s ease,color .25s ease}
  <label class="chk" style="margin-top:14px"><input type="checkbox" id="lockReady"><span>It's set up. Remind me to lock my phone when I start a session.</span></label>
  <button class="cta" id="lockDone" style="margin-top:8px">Got it</button>
 </div></div>
+<div class="scrim" id="schoolScrim" role="dialog" aria-modal="true" aria-labelledby="schT"><div class="sheet">
+ <div class="hd"><h3 id="schT">Which school are you at?</h3><button class="xbtn" data-pick-school="" aria-label="Skip"><svg class="i"><use href="#i-x"/></svg></button></div>
+ <p class="lead2">Join your school's community to see who's grinding on campus and race the other school every week.</p>
+ <div class="btns"><button class="cta" data-pick-school="uottawa">University of Ottawa</button><button class="cta" data-pick-school="carleton">Carleton University</button><button class="cta ghost" data-pick-school="">I'm not at either</button></div>
+</div></div>
 <div class="scrim" id="askScrim" role="dialog" aria-modal="true" aria-labelledby="askT"><div class="sheet">
  <h3 id="askT" style="font-size:22px;margin-bottom:6px">End early?</h3>
  <p class="muted" id="askMsg" style="margin:0 0 16px"></p>
@@ -524,7 +558,7 @@ const fBtn=id=>{const st=fState(id);return `<button class="fbtn${st?' on':''}" d
 /* ---------- state ---------- */
 const CFG=window.LOCKEDIN_CONFIG||{};
 let sb=null;
-const S={uid:null,me:{name:'You',handle:'you',bio:'',goal:120},profiles:new Map(),posts:[],follows:new Set(),sf:new Set(),req:new Set(),inbox:[],resp:new Set(),rc:new Map(),sresp:LS.get('sresp',{}),groups:[],members:new Map(),feed:'following',rk:'mine',og:null,active:LS.get('active',null),goal:45,cam:LS.get('cam',true)};
+const S={uid:null,me:{name:'You',handle:'you',bio:'',goal:120},profiles:new Map(),posts:[],follows:new Set(),sf:new Set(),req:new Set(),inbox:[],resp:new Set(),rc:new Map(),sresp:LS.get('sresp',{}),groups:[],members:new Map(),schools:[],os:null,feed:'following',rk:'mine',og:null,active:LS.get('active',null),goal:45,cam:LS.get('cam',true)};
 const pubUrl=p=>p?`${CFG.url}/storage/v1/object/public/videos/${p.split('/').map(encodeURIComponent).join('/')}`:null;
 const nameOf=id=>isS(id)?SAMPLE.find(s=>s.id===id).name:(S.profiles.get(id)?.name||'Someone');
 function wk(id){if(isS(id))return SAMPLE.find(s=>s.id===id).wk;const now=Date.now();return S.posts.filter(p=>p.user_id===id&&p.verified&&now-Date.parse(p.started_at)<WEEK).reduce((a,p)=>a+p.minutes,0)/60}
@@ -551,15 +585,17 @@ async function loadAll(){
  S.posts=po.data||[];S.follows=new Set((fo.data||[]).filter(f=>f.approved!==false).map(f=>f.following));S.req=new Set((fo.data||[]).filter(f=>f.approved===false).map(f=>f.following));S.inbox=(rq.data||[]).map(r=>r.follower);
  S.rc=new Map();S.resp=new Set();(re.data||[]).forEach(r=>{S.rc.set(r.post_id,(S.rc.get(r.post_id)||0)+1);if(r.user_id===S.uid)S.resp.add(r.post_id)});
  const gids=(gm.data||[]).map(g=>g.group_id);
- if(gids.length){const [g,m]=await Promise.all([sb.from('groups').select('*').in('id',gids),sb.from('group_members').select('*').in('group_id',gids)]);S.groups=g.data||[];S.members=new Map();(m.data||[]).forEach(r=>{if(!S.members.has(r.group_id))S.members.set(r.group_id,[]);S.members.get(r.group_id).push(r.user_id)})}else{S.groups=[];S.members=new Map()}
+ if(gids.length){const [g,m]=await Promise.all([sb.from('groups').select('*').in('id',gids),sb.from('group_members').select('*').in('group_id',gids)]);S.groups=(g.data||[]).filter(x=>x.kind!=='school');S.members=new Map();(m.data||[]).forEach(r=>{if(!S.members.has(r.group_id))S.members.set(r.group_id,[]);S.members.get(r.group_id).push(r.user_id)})}else{S.groups=[];S.members=new Map()}
+ try{const {data:sg}=await sb.from('groups').select('*').eq('kind','school');const sids=(sg||[]).map(x=>x.id);const {data:sm}=sids.length?await sb.from('group_members').select('*').in('group_id',sids):{data:[]};
+  S.schools=SCHOOLS.map(d=>{const g=(sg||[]).find(x=>x.code===d.code);return g?{...d,id:g.id,members:(sm||[]).filter(r=>r.group_id===g.id).map(r=>r.user_id)}:null}).filter(Boolean)}catch(e){S.schools=[]}
  renderAll();
 }
 
 /* ---------- feed ---------- */
 const PALS=[{desk:'#3B2A1E',g:'#4a3526',paper:'#F4EFE4',ink:'#2B3A8C',mug:'#D9573B',lamp:'255,205,140'},{desk:'#1E2A33',g:'#24333e',paper:'#FBFBF7',ink:'#1F2937',mug:'#3B5BFF',lamp:'200,220,255'},{desk:'#2E2A26',g:'#38332e',paper:'#FFF8E7',ink:'#7C2D12',mug:'#0FA37F',lamp:'255,220,170'},{desk:'#3A3F47',g:'#434952',paper:'#F7F7F2',ink:'#111827',mug:'#E9B949',lamp:'255,240,210'},{desk:'#2A1F2D',g:'#352838',paper:'#FDF4F7',ink:'#6D28D9',mug:'#EC4899',lamp:'255,190,220'},{desk:'#16232B',g:'#1c2c36',paper:'#EEF6F4',ink:'#0F766E',mug:'#FF5A4E',lamp:'180,255,230'}];
 function feedItems(){
- const fol=S.feed==='following',real=S.posts.filter(p=>p.posted&&(fol?(p.user_id===S.uid||S.follows.has(p.user_id)):(p.user_id!==S.uid&&!S.follows.has(p.user_id)))).map(p=>({...p,kind:p.user_id===S.uid?'me':'real',ts:Date.parse(p.started_at)}));
- const smp=SAMPLE.filter(p=>fol?S.sf.has(p.id):!S.sf.has(p.id)).map(p=>({...p,kind:'sample',ts:Date.now()-p.ago*60000}));
+ const fol=S.feed==='following',sch=S.feed==='school'&&S.me.school,real=S.posts.filter(p=>p.posted&&(sch?S.profiles.get(p.user_id)?.school===S.me.school:fol?(p.user_id===S.uid||S.follows.has(p.user_id)):(p.user_id!==S.uid&&!S.follows.has(p.user_id)))).map(p=>({...p,kind:p.user_id===S.uid?'me':'real',ts:Date.parse(p.started_at)}));
+ const smp=SAMPLE.filter(p=>sch?false:fol?S.sf.has(p.id):!S.sf.has(p.id)).map(p=>({...p,kind:'sample',ts:Date.now()-p.ago*60000}));
  return[...real,...smp].sort((a,b)=>b.ts-a.ts);
 }
 function cardHTML(p){
@@ -570,7 +606,7 @@ function cardHTML(p){
  const vid=pubUrl(p.video_path),img=pubUrl(p.proof_path),min=smp?p.min:p.minutes;
  const media=smp?`<canvas data-s="${esc(p.id)}"></canvas>`:vid?`<video src="${esc(vid)}${p.thumb_path?'':'#t=0.1'}"${p.thumb_path?` poster="${esc(pubUrl(p.thumb_path))}"`:''} muted loop playsinline preload="metadata" data-pv="${esc(p.id)}"></video>`:img?`<img src="${esc(img)}" alt="Check-in photo">`:`<div class="novm"></div>`;
  const tag=p.filmed?`<span class="tag l ok">${ic('video')}Filmed</span>`:p.verified===false?`<span class="tag l miss">${ic('x')}Missed check-in</span>`:`<span class="tag l ok">${ic('check')}Verified</span>`;
- return `<article class="post"><div class="ph">${av(name)}<div class="who"><b>${esc(name)} <span class="chip" style="--c:${t.c}">${esc(t.n)}</span>${smp?' <span class="small muted">sample</span>':''}</b><span class="small muted">@${esc(handle)} · ${ago(Date.now()-p.ts)}</span></div>${me?'':smp?`<button class="fbtn${fol?' on':''}" data-f="${esc(uid)}">${fol?'Following':'Follow'}</button>`:fBtn(uid)}</div>
+ return `<article class="post"><div class="ph">${av(name)}<div class="who"><b>${esc(name)} <span class="chip" style="--c:${t.c}">${esc(t.n)}</span>${smp?' <span class="small muted">sample</span>':''}</b><span class="small muted">@${esc(handle)}${schoolShort(prof?.school)?' · '+esc(schoolShort(prof?.school)):''} · ${ago(Date.now()-p.ts)}</span></div>${me?'':smp?`<button class="fbtn${fol?' on':''}" data-f="${esc(uid)}">${fol?'Following':'Follow'}</button>`:fBtn(uid)}</div>
  <div class="media">${media}${tag}<span class="tag r" data-speed>${smp?'x16':''}</span><div class="ov"><div class="big num" data-clock="${min*60}">${fmtH(min)}</div><div class="sub">${esc(smp?p.subj:p.subject)}</div></div></div>
  <div class="acts"><button data-r="${esc(p.id)}" aria-pressed="${on}">${ic('bolt')}<span>${cnt}</span> Respect</button>${smp?`<span class="small muted" style="margin-left:auto">${p.streak} day streak</span>`:''}</div>
  ${(smp?p.cap:p.caption)?`<div class="cap"><b>${esc(handle)}</b> ${esc(smp?p.cap:p.caption)}</div>`:'<div style="height:10px"></div>'}</article>`;
@@ -605,16 +641,61 @@ function loop(ts){raf=0;scenes.forEach(c=>{if(!c.isConnected)scenes.delete(c);el
 
 /* ---------- ranks + groups ---------- */
 function top(){const s=stats();$('#topStreak').textContent=s.st;const r=$('#topRank');r.innerHTML=`<i class="tdotm" style="background:${s.tier.c}"></i>${esc(s.tier.n)}`;r.style.color=''}
-function renderRanks(){
+function renderRanks(){cmpRender.friends=renderRanks;
  const s=stats(),i=TIERS.indexOf(s.tier),nx=TIERS[i+1];
  $('#rankHero').style.setProperty('--tc',s.tier.c);
  $('#rankHero').innerHTML=`<div class="k">Your rank this week</div><h2>${esc(s.tier.n)}</h2><div class="bar"><i style="width:${nx?Math.min(100,(s.wk-s.tier.h)/(nx.h-s.tier.h)*100):100}%"></i></div><div class="small">${fmtH(s.wk*60)} verified this week${nx?` · ${fmtH((nx.h-s.wk)*60)} to ${esc(nx.n)}`:' · top rank'}</div>`;
- const ids=[S.uid,...S.follows,...S.sf];
- const rows=[...new Set(ids)].map(id=>({id,name:id===S.uid?'You':nameOf(id),w:wk(id),me:id===S.uid,smp:isS(id)})).sort((a,b)=>b.w-a.w);
- $('#board').innerHTML=rows.map((p,j)=>{const t=tierOf(p.w);return `<div class="row${p.me?' me':''}"><span class="n">${j+1}</span>${av(p.me?S.me.name:p.name)}<div class="who"><b>${esc(p.name)}</b> <span class="chip" style="--c:${t.c}">${esc(t.n)}</span>${p.smp?' <span class="small muted">sample</span>':''}</div><span class="v">${fmtH(p.w*60)}</span></div>`}).join('');
+ $('#cmpFriends').innerHTML=compareHTML('friends',[S.uid,...S.follows],{empty:S.follows.size?'':'Follow friends to race them here. Find them in the Friends tab.'});
  $('#tiers').innerHTML=TIERS.map((t,j)=>`<div class="tier${t===s.tier?' cur':''}"><span class="tdot" style="--c:${t.c}">${ic(j===TIERS.length-1?'lock':'trophy')}</span><span class="who">${esc(t.n)}</span><span class="small muted">${TIERS[j+1]?`${t.h}–${TIERS[j+1].h} h`:`${t.h}+ h`} / week</span></div>`).join('');
 }
-const standings=g=>(S.members.get(g.id)||[]).map(id=>({id,name:id===S.uid?S.me.name:nameOf(id),w:wk(id),me:id===S.uid})).sort((a,b)=>b.w-a.w);
+const SCHOOLS=[{key:'uottawa',code:'UOTTAW',name:'University of Ottawa',short:'uOttawa'},{key:'carleton',code:'CARLTN',name:'Carleton University',short:'Carleton'}];
+const schoolShort=k=>SCHOOLS.find(x=>x.key===k)?.short||'';
+const cmpState={},cmpRender={};
+function weekRange(off){const d=new Date();d.setHours(0,0,0,0);const st=new Date(d);st.setDate(d.getDate()-d.getDay()-7*off);const en=new Date(st);en.setDate(st.getDate()+7);return{st,en}}
+function weekRows(ids,off){const {st,en}=weekRange(off),days=[...Array(7)].map((_,i)=>{const d=new Date(st);d.setDate(st.getDate()+i);return dayKey(d)});
+ return [...new Set(ids)].map(id=>{const ps=S.posts.filter(p=>p.user_id===id&&p.verified&&Date.parse(p.started_at)>=st&&Date.parse(p.started_at)<en);const min=ps.reduce((a,p)=>a+p.minutes,0);let c=0;const cum=days.map(k=>(c+=ps.filter(p=>dayKey(Date.parse(p.started_at))===k).reduce((a,p)=>a+p.minutes,0)));
+  return{id,me:id===S.uid,name:id===S.uid?'You':nameOf(id),full:id===S.uid?S.me.name:nameOf(id),min,n:ps.length,avg:ps.length?min/ps.length:0,cum}}).sort((a,b)=>b.min-a.min||(b.me-a.me)||a.name.localeCompare(b.name))}
+function tileHTML(p,own){const v=pubUrl(p.video_path),th=pubUrl(p.thumb_path),im=pubUrl(p.proof_path),left=leftToPost(p);
+ const media=v?`<video src="${esc(v)}${th?'':'#t=0.1'}"${th?` poster="${esc(th)}"`:''} muted loop playsinline preload="metadata"></video>`:im?`<img src="${esc(im)}" alt="">`:`<span class="mk"><svg aria-hidden="true"><use href="#i-logo"/></svg></span>`;
+ const badge=own?(!p.verified?'Missed':!p.posted?(left>0?`Post · ${Math.ceil(left/36e5)}h left`:'Saved'):''):'';
+ return `<button class="g${v||im?' vid':' nov'}" data-pv="${esc(p.id)}" aria-label="Open ${own?'your':esc(nameOf(p.user_id))+'\'s'} ${esc(fmtH(p.minutes))} ${esc(p.subject)} session">${media}${badge?`<span class="badge">${badge}</span>`:''}${own?'':`<span class="who2">${esc(initials(nameOf(p.user_id)))}</span>`}<span class="len">${v?ic('play'):''}${fmtH(p.minutes)}</span></button>`}
+function compareHTML(key,ids,opt={}){
+ const cs=cmpState[key]||(cmpState[key]={off:0,tab:'chart'}),{st,en}=weekRange(cs.off),rows=weekRows(ids,cs.off),cur=cs.off===0,li=cur?new Date().getDay():6;
+ const total=rows.reduce((a,r)=>a+r.min,0),pos=rows.findIndex(r=>r.me)+1,tk=dayKey(Date.now());
+ const showed=new Set(S.posts.filter(p=>p.verified&&ids.includes(p.user_id)&&dayKey(Date.parse(p.started_at))===tk).map(p=>p.user_id));
+ let move='';if(cur&&li>0&&pos){const y=[...rows].sort((a,b)=>b.cum[li-1]-a.cum[li-1]||(b.me-a.me)||a.name.localeCompare(b.name)),yp=y.findIndex(r=>r.me)+1;move=yp===pos?'– Same place as yesterday':yp>pos?`↑ Up ${yp-pos} since yesterday`:`↓ Down ${pos-yp} since yesterday`}
+ const lbl=cur?'This week':cs.off===1?'Last week':`${st.toLocaleDateString(undefined,{month:'short',day:'numeric'})} – ${new Date(en-864e5).toLocaleDateString(undefined,{month:'short',day:'numeric'})}`;
+ const today=cur?`<div class="today"><b>Today</b><span>${showed.size} of ${rows.length} showed up</span></div><div class="avrow">${rows.map(r=>av(r.full,showed.has(r.id)?'in':'out')).join('')}</div>`:'';
+ const nav=`<div class="ctabs" role="group" aria-label="View"><button data-cmp="${esc(key)}|chart" aria-pressed="${cs.tab==='chart'}" aria-label="Chart">${ic('trend')}</button><button data-cmp="${esc(key)}|grid" aria-pressed="${cs.tab==='grid'}" aria-label="Sessions">${ic('grid')}</button></div>
+ <div class="wnav"><button class="ib" data-cmp="${esc(key)}|prev" aria-label="Previous week"${cs.off>=3?' disabled':''}>${ic('back')}</button><span class="wl">${esc(lbl)}</span><button class="ib" data-cmp="${esc(key)}|next" aria-label="Next week"${cur?' disabled':''}>${ic('next')}</button></div>`;
+ if(cs.tab==='grid'){const ps=S.posts.filter(p=>p.posted&&ids.includes(p.user_id)&&Date.parse(p.started_at)>=st&&Date.parse(p.started_at)<en);
+  return `<div class="cmp">${today}${nav}${ps.length?`<div class="grid">${ps.map(p=>tileHTML(p,p.user_id===S.uid)).join('')}</div>`:`<p class="muted" style="text-align:center;padding:24px 0">No posted sessions ${cur?'yet this week':'that week'}.</p>`}</div>`}
+ const lines=rows.slice(0,8);if(pos>8)lines.push(rows[pos-1]);
+ const mx=Math.max(60,...lines.map(r=>r.cum[li])),X=i=>4+i*92/6,Y=v=>92-v/mx*82;
+ const svg=`<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${[25,50,75].map(y=>`<line x1="0" x2="100" y1="${y}" y2="${y}" class="gl"/>`).join('')}${[...lines].reverse().map(r=>`<polyline class="${r.me?'me':''}" points="${r.cum.slice(0,li+1).map((v,i)=>`${X(i).toFixed(2)},${Y(v).toFixed(2)}`).join(' ')}"/>`).join('')}</svg>`;
+ const pins=[...lines].reverse().map(r=>`<span class="pin${r.me?' me':''}" style="left:${X(li).toFixed(2)}%;top:${Y(r.cum[li]).toFixed(2)}%">${av(r.full)}</span>`).join('');
+ const days=[...Array(7)].map((_,i)=>{const d=new Date(st);d.setDate(st.getDate()+i);return `<span class="${cur&&i===li?'t':''}">${d.toLocaleDateString(undefined,{weekday:'narrow'})}</span>`}).join('');
+ const lead=rows[0]?.min||0,showRows=rows.length>25?rows.filter((r,j)=>j<20||r.me):rows;
+ const lb=showRows.map(r=>{const j=rows.indexOf(r);return `<div class="lbr${r.me?' me':''}"><span class="n">${j+1}</span>${av(r.full)}<div class="who"><b>${esc(r.name)}</b><span>${r.n?`avg ${fmtH(r.avg)} · ${r.n} ${r.n===1?'session':'sessions'}`:'No sessions yet'}</span></div><span class="v">${fmtH(r.min)}</span></div><div class="lbbar${r.me?' me':''}"><i style="width:${lead?Math.max(1.5,r.min/lead*100):0}%"></i></div>`}).join('');
+ return `<div class="cmp">${today}${nav}<div class="ccard"><div class="ctop"><div><div class="num">${fmtH(total)}</div><div class="lbl">${esc(opt.label||'Together')} ${cur?'this week':'that week'}</div></div>${pos?`<span class="pos">#${pos} of ${rows.length}</span>`:''}</div>${move?`<div class="cmove">${move}</div>`:''}<div class="chart">${svg}${pins}</div><div class="cdays">${days}</div></div>
+ ${opt.empty?`<p class="small muted" style="margin:12px 2px 0">${esc(opt.empty)}</p>`:''}<div class="lb"><h4>Leaderboard</h4>${lb}</div></div>`;
+}
+async function syncSchool(oldKey,newKey){for(const sc of S.schools){if(sc.key===oldKey&&sc.key!==newKey)await sb.from('group_members').delete().match({group_id:sc.id,user_id:S.uid});if(sc.key===newKey&&!sc.members.includes(S.uid))await sb.from('group_members').insert({group_id:sc.id,user_id:S.uid})}}
+async function setSchool(key){const old=S.me.school||null;if(old===key)return;const {error}=await sb.from('profiles').update({school:key}).eq('id',S.uid);if(error)return toast('Couldn\'t save your school. Try again.');await syncSchool(old,key);await loadAll();toast(key?`You joined ${SCHOOLS.find(x=>x.key===key).name}.`:'School removed.')}
+function maybeAskSchool(){if(!S.uid||S.me.school||LS.get('schoolAsked',false)||!$('#tour').hidden||!S.schools.length)return;openS('#schoolScrim')}
+function renderSchools(){
+ const el=$('#rankSchools');if(!S.schools.length){el.innerHTML=`<div class="empty"><h3>Schools are coming</h3><p class="muted" style="margin:0">School communities aren't set up yet.</p></div>`;return}
+ const os=S.schools.find(x=>x.key===S.os);
+ if(os){const mine=S.me.school===os.key;cmpRender['s:'+os.key]=renderSchools;
+  el.innerHTML=`<div class="ghead"><button class="xbtn" data-os="" aria-label="Back to schools">${ic('back')}</button><h2>${esc(os.short)}</h2>${mine?`<span class="fbtn on">Your school</span>`:`<button class="fbtn" data-sjoin="${esc(os.key)}">Join</button>`}</div>
+  <p class="small muted" style="margin:-6px 0 14px">${esc(os.name)} · ${os.members.length} ${os.members.length===1?'member':'members'}</p>
+  ${os.members.length?compareHTML('s:'+os.key,os.members,{label:esc(os.short)}):`<div class="empty"><h3>No members yet</h3><p class="muted" style="margin:0">Be the first from ${esc(os.short)}.</p></div>`}`;return}
+ const tots=S.schools.map(sc=>({sc,m:weekRows(sc.members,0).reduce((a,r)=>a+r.min,0)})),sum=tots.reduce((a,t)=>a+t.m,0);
+ el.innerHTML=`<div class="ccard battle"><div class="lbl2">School battle · this week</div>${tots.map(t=>`<div class="bt"><b>${esc(t.sc.short)}</b><span class="num">${fmtH(t.m)}</span></div>`).join('')}<div class="bbar">${tots.map((t,j)=>`<i class="b${j}" style="flex:${sum?Math.max(.02,t.m/sum):1}"></i>`).join('')}</div><div class="small muted">${endsIn()}</div></div>
+ ${S.schools.map(sc=>{const mine=S.me.school===sc.key,ms=weekRows(sc.members,0),pos=ms.findIndex(r=>r.me)+1;return `<button class="gcard" data-os="${esc(sc.key)}"><span class="sico">${ic('school')}</span><div class="who"><b>${esc(sc.name)}</b><span class="small muted">${sc.members.length} ${sc.members.length===1?'member':'members'}${mine&&pos?` · you're #${pos}`:''}</span></div>${mine?'<span class="fbtn on">Joined</span>':`<span class="fbtn" data-sjoin="${esc(sc.key)}">Join</span>`}</button>`}).join('')}
+ <p class="small muted" style="margin:4px 2px 0">You can be in one school at a time. Change it anytime in Edit profile.</p>`;
+}
+const standings=g=>weekRows(S.members.get(g.id)||[],0).map(r=>({id:r.id,name:r.full,w:r.min/60,me:r.me}));
 function endsIn(){const d=new Date(),e=new Date(d);e.setDate(d.getDate()+(7-d.getDay())%7);e.setHours(23,59,59,0);const ms=e-d,dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5);return `Week ends Sunday 11:59 pm · ${dd?`${dd}d ${hh}h`:`${hh}h`} left`}
 function renderGroups(){
  const el=$('#rankGroups');
@@ -623,13 +704,13 @@ function renderGroups(){
  <button class="cta" id="newGrp" style="margin-bottom:16px">Create a group</button>
  ${S.groups.length?S.groups.map(g=>{const ms=standings(g),pos=ms.findIndex(p=>p.me)+1;return `<button class="gcard" data-og="${esc(g.id)}"><div class="who"><b>${esc(g.name)}</b><span class="small muted">You're #${pos} of ${ms.length} · ${ms[0]?.me?'you lead':esc((ms[0]?.name||'').split(' ')[0])+' leads'}</span></div><div class="stackav">${ms.slice(0,4).map(p=>av(p.name)).join('')}</div></button>`}).join(''):`<div class="empty"><h3>No groups yet</h3><p class="muted" style="margin:0">Make a group with your friends. Whoever has the most verified hours by Sunday night wins the week.</p></div>`}`;
 }
-function groupDetail(g,el){
+function groupDetail(g,el){cmpRender['g:'+g.id]=renderGroups;
  const ms=standings(g),i=Math.max(0,ms.findIndex(p=>p.me)),me=ms[i]||{w:0},mx=Math.max(.5,...ms.map(p=>p.w));
- const msg=i===0?(ms[1]?`You're in the lead by ${fmtH((me.w-ms[1].w)*60)}`:'You lead. Add friends to race.'):`You're ${fmtH(Math.max(1,(ms[i-1].w-me.w)*60))} behind ${ms[i-1].name.split(' ')[0]}`;
- el.innerHTML=`<div class="ghead"><button class="xbtn" id="gBack" aria-label="Back to groups">${ic('back')}</button><h2>${esc(g.name)}</h2></div>
- <div class="callout">${esc(msg)}<span>${endsIn()}${g.stakes?` · Stakes: ${esc(g.stakes)}`:''}</span></div>
- <div class="card race"><h3>This week</h3>${ms.map((p,j)=>`<div class="row${p.me?' me':''}"><span class="n">${j+1}</span>${av(p.name)}<div class="who"><b>${esc(p.me?'You':p.name)}</b><div class="track"><i style="width:${Math.max(2,p.w/mx*100)}%"></i></div></div><span class="v">${fmtH(p.w*60)}</span></div>`).join('')}</div>
- <div class="card"><div class="row"><div class="who"><b>Invite code</b><div class="small muted">Friends tap Ranks, Groups, then enter it.</div></div><button class="fbtn on" id="gCopy">${esc(g.code)}</button></div></div>
+ const msg=!ms.length?'':i===0?(ms[1]?(me.w>ms[1].w?`You're in the lead by ${fmtH((me.w-ms[1].w)*60)}`:'Tied for first. Lock in to pull ahead.'):'You lead. Add friends to race.'):`You're ${fmtH(Math.max(1,(ms[i-1].w-me.w)*60))} behind ${esc(ms[i-1].name.split(' ')[0])}`;
+ el.innerHTML=`<div class="ghead"><button class="xbtn" id="gBack" aria-label="Back to groups">${ic('back')}</button><h2>${esc(g.name)}</h2><button class="fbtn on" id="gCopy" aria-label="Copy invite code">${esc(g.code)}</button></div>
+ <div class="callout">${msg}<span>${endsIn()}${g.stakes?` · Stakes: ${esc(g.stakes)}`:''}</span></div>
+ ${compareHTML('g:'+g.id,S.members.get(g.id)||[])}
+ <p class="small muted" style="margin:0 0 12px">Invite friends with the code at the top. They tap Ranks, Groups, then enter it.</p>
  <div class="btns"><button class="cta" id="gLock">${ic('lock')}Lock in now</button><button class="cta ghost" id="gLeave">Leave group</button></div>`;
 }
 function openCreate(){
@@ -657,7 +738,7 @@ async function joinGroup(){
  S.og=g.id;await loadAll();toast('You joined '+g.name+'.');
 }
 async function leaveGroup(){const g=S.groups.find(x=>x.id===S.og);if(!g)return;await sb.from('group_members').delete().match({group_id:g.id,user_id:S.uid});S.og=null;await loadAll();toast('You left '+g.name+'.')}
-function setRk(v){S.rk=v;$('#rkMine').setAttribute('aria-pressed',v==='mine');$('#rkGroups').setAttribute('aria-pressed',v==='groups');$('#rankMine').hidden=v!=='mine';$('#rankGroups').hidden=v!=='groups';if(v==='groups')renderGroups()}
+function setRk(v){S.rk=v;$('#rkMine').setAttribute('aria-pressed',v==='mine');$('#rkGroups').setAttribute('aria-pressed',v==='groups');$('#rkSchools').setAttribute('aria-pressed',v==='schools');$('#rankMine').hidden=v!=='mine';$('#rankGroups').hidden=v!=='groups';$('#rankSchools').hidden=v!=='schools';if(v==='groups')renderGroups();if(v==='schools')renderSchools()}
 
 /* ---------- friends + profile ---------- */
 function renderPeople(){
@@ -672,18 +753,17 @@ function renderPeople(){
 }
 function renderProfile(){
  const s=stats(),m=S.me;
- $('#pAv').textContent=initials(m.name);$('#pAv').setAttribute('style',avStyle(m.name));$('#pName').textContent=m.name;$('#pHandle').innerHTML='@'+esc(m.handle||'')+(m.private?` · ${ic('lock')} Private`:'');$('#pBio').textContent=m.bio||'Add a bio so friends know what you study.';
+ $('#pAv').textContent=initials(m.name);$('#pAv').setAttribute('style',avStyle(m.name));$('#pName').textContent=m.name;$('#pHandle').innerHTML='@'+esc(m.handle||'')+(schoolShort(m.school)?` · ${esc(schoolShort(m.school))}`:'')+(m.private?` · ${ic('lock')} Private`:'');
+ const v30=s.mine.filter(p=>p.verified),avg=v30.length?v30.reduce((a,p)=>a+p.minutes,0)/v30.length:0,wkN=s.mine.filter(p=>p.verified&&Date.now()-Date.parse(p.started_at)<WEEK).length,best=v30.reduce((a,p)=>Math.max(a,p.minutes),0);
+ $('#pStats2').innerHTML=`<div class="stat"><span class="num">${avg?fmtH(avg):'–'}</span><span>Avg session</span></div><div class="stat"><span class="num">${wkN}</span><span>Sessions this week</span></div><div class="stat"><span class="num">${best?fmtH(best):'–'}</span><span>Longest</span></div>`;$('#pBio').textContent=m.bio||'Add a bio so friends know what you study.';
  $('#pStats').innerHTML=`<div class="stat"><span class="num">${s.st}</span><span>Day streak</span></div><div class="stat"><span class="num">${fmtH(s.wk*60)}</span><span>This week</span></div><div class="stat"><span class="num" style="color:${s.tier.c}">${esc(s.tier.n)}</span><span>Rank</span></div>`;
  const mx=Math.max(m.goal||60,...s.by.map(d=>d.m));
  $('#pWeek').innerHTML=s.by.map(d=>`<div><i class="${d.m?'':'z'}" style="height:${Math.max(4,d.m/mx*100)}%"></i>${esc(d.l)}</div>`).join('');
  $('#pCount').textContent=s.mine.length?`${s.mine.length} ${s.mine.length===1?'session':'sessions'}`:'';
- $('#pGrid').innerHTML=s.mine.length?s.mine.map(p=>{const v=pubUrl(p.video_path),th=pubUrl(p.thumb_path),im=pubUrl(p.proof_path),left=leftToPost(p);
-  const media=v?`<video src="${esc(v)}${th?'':'#t=0.1'}"${th?` poster="${esc(th)}"`:''} muted loop playsinline preload="metadata"></video>`:im?`<img src="${esc(im)}" alt="">`:`<span class="mk"><svg aria-hidden="true"><use href="#i-logo"/></svg></span>`;
-  const badge=!p.verified?'Missed':!p.posted?(left>0?`Post · ${Math.ceil(left/36e5)}h left`:'Saved'):'';
-  return `<button class="g${v||im?' vid':' nov'}" data-pv="${esc(p.id)}" aria-label="Open your ${esc(fmtH(p.minutes))} ${esc(p.subject)} session">${media}${badge?`<span class="badge">${badge}</span>`:''}<span class="len">${v?ic('play'):''}${fmtH(p.minutes)}</span></button>`}).join(''):`<p class="muted" style="padding:6px 16px 0;grid-column:1/-1">Your sessions show up here. Tap Lock in to start one.</p>`;
+ $('#pGrid').innerHTML=s.mine.length?s.mine.map(p=>tileHTML(p,true)).join(''):`<p class="muted" style="padding:6px 16px 0;grid-column:1/-1">Your sessions show up here. Tap Lock in to start one.</p>`;
  document.querySelectorAll('#pGrid video').forEach(el=>vis.observe(el));
 }
-function renderAll(){top();renderFeed();renderRanks();renderPeople();renderProfile();renderGoals();if(S.rk==='groups')renderGroups()}
+function renderAll(){top();$('#fSchool').hidden=!S.me.school;if(!S.me.school&&S.feed==='school')S.feed='following';$('#fSchool').textContent=schoolShort(S.me.school)||'My school';renderFeed();renderRanks();renderPeople();renderProfile();renderGoals();if(S.rk==='groups')renderGroups();if(S.rk==='schools')renderSchools()}
 
 /* ---------- lock in ---------- */
 const GOALS=[[25,'25m'],[45,'45m'],[60,'1h'],[90,'1h 30m'],[120,'2h'],[2,'Test (2 min)']];
@@ -827,13 +907,17 @@ const VIEWS=['home','ranks','lock','friends','profile'];
 function go(v){if(!VIEWS.includes(v))v='home';VIEWS.forEach(n=>$('#v-'+n).classList.toggle('on',n===v));document.querySelectorAll('.nav button').forEach(b=>{if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});scrollTo(0,0);if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)}
 document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)});
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
-$('#fFollow').onclick=()=>{S.feed='following';$('#fFollow').setAttribute('aria-pressed','true');$('#fDisc').setAttribute('aria-pressed','false');renderFeed()};
-$('#fDisc').onclick=()=>{S.feed='discover';$('#fDisc').setAttribute('aria-pressed','true');$('#fFollow').setAttribute('aria-pressed','false');renderFeed()};
+function setFeed(v){S.feed=v;$('#fFollow').setAttribute('aria-pressed',v==='following');$('#fDisc').setAttribute('aria-pressed',v==='discover');$('#fSchool').setAttribute('aria-pressed',v==='school');renderFeed()}
+$('#fFollow').onclick=()=>setFeed('following');$('#fDisc').onclick=()=>setFeed('discover');$('#fSchool').onclick=()=>setFeed('school');
 $('#refresh').onclick=()=>loadAll().then(()=>toast('Feed updated.')).catch(()=>toast('Couldn\'t refresh.'));
 document.addEventListener('click',async e=>{
  if(e.target.closest('#viewPost')){postLater($('#viewPost').dataset.post);return}
  const del=e.target.closest('[data-del]');if(del){askDelete(del.dataset.del,del.dataset.id);return}
  const pv=e.target.closest('[data-pv]');if(pv){openView(pv.dataset.pv);return}
+ const cm=e.target.closest('[data-cmp]');if(cm){const [k,act]=cm.dataset.cmp.split('|'),c=cmpState[k];if(c){if(act==='prev')c.off=Math.min(3,c.off+1);else if(act==='next')c.off=Math.max(0,c.off-1);else c.tab=act;cmpRender[k]?.()}return}
+ const sj=e.target.closest('[data-sjoin]');if(sj){e.stopPropagation();setSchool(sj.dataset.sjoin);return}
+ const os=e.target.closest('[data-os]');if(os){S.os=os.dataset.os||null;renderSchools();scrollTo(0,0);return}
+ const ps=e.target.closest('[data-pick-school]');if(ps){LS.set('schoolAsked',true);closeS('#schoolScrim');if(ps.dataset.pickSchool)setSchool(ps.dataset.pickSchool);return}
  const og=e.target.closest('[data-og]');if(og){S.og=og.dataset.og;renderGroups();scrollTo(0,0);return}
  const id=e.target.closest('button')?.id;
  if(id==='gBack'){S.og=null;renderGroups();return}if(id==='newGrp'){openCreate();return}if(id==='joinBtn'){joinGroup();return}if(id==='gLock'){go('lock');return}if(id==='gLeave'){leaveGroup();return}
@@ -858,14 +942,14 @@ $('#camResume').onclick=async()=>{try{await getCam();keepAwake();if(!capT)startC
 $('#ckFile').onchange=e=>{const fl=e.target.files[0];e.target.value='';if(!fl||!S.active)return;proofFile=fl;const pv=$('#ckPrev');pv.src=URL.createObjectURL(fl);pv.style.display='block';S.active.ck='ok';saveActive();setTimeout(()=>closeS('#ckScrim'),700);toast('Verified. Back to work.')};
 $('#vidFile').onchange=e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;if(fl.size>50*1024*1024)return toast('That video is over 50 MB. Try a shorter clip.',3500);vidFile=fl;thumbFile=null;makeThumb(fl).then(t=>{if(vidFile===fl)thumbFile=t});const v=$('#vidPrev');v.src=URL.createObjectURL(fl);v.style.display='block';v.play().catch(()=>{});$('#vidLbl').textContent='Swap video'};
 $('#postBtn').onclick=()=>savePost(true);$('#saveBtn').onclick=()=>savePost(false);$('#postX').onclick=()=>savePost(false);
-$('#editBtn').onclick=()=>{const m=S.me;$('#eName').value=m.name;$('#eHandle').value=m.handle||'';$('#eBio').value=m.bio||'';$('#eGoal').value=m.goal||120;$('#ePriv').checked=!!m.private;openS('#editScrim')};
+$('#editBtn').onclick=()=>{const m=S.me;$('#eName').value=m.name;$('#eHandle').value=m.handle||'';$('#eBio').value=m.bio||'';$('#eGoal').value=m.goal||120;$('#ePriv').checked=!!m.private;$('#eSchool').value=m.school||'';openS('#editScrim')};
 $('#editX').onclick=()=>closeS('#editScrim');
-$('#eSave').onclick=async()=>{const upd={name:$('#eName').value.trim()||'Member',handle:($('#eHandle').value.trim()||S.me.handle).replace(/[^\w.]/g,'').toLowerCase(),bio:$('#eBio').value.trim(),goal:+$('#eGoal').value,private:$('#ePriv').checked};const wasPriv=!!S.me.private;const {error}=await sb.from('profiles').update(upd).eq('id',S.uid);if(error)return toast(String(error.code)==='23505'?'That username is taken.':'Couldn\'t save. Try again.');if(wasPriv&&!upd.private)await sb.from('follows').update({approved:true}).match({following:S.uid,approved:false});closeS('#editScrim');await loadAll();toast(upd.private?'Your account is private now.':'Profile saved.')};
+$('#eSave').onclick=async()=>{const upd={name:$('#eName').value.trim()||'Member',handle:($('#eHandle').value.trim()||S.me.handle).replace(/[^\w.]/g,'').toLowerCase(),bio:$('#eBio').value.trim(),goal:+$('#eGoal').value,private:$('#ePriv').checked,school:$('#eSchool').value||null};const wasPriv=!!S.me.private,oldSchool=S.me.school||null;const {error}=await sb.from('profiles').update(upd).eq('id',S.uid);if(error)return toast(String(error.code)==='23505'?'That username is taken.':'Couldn\'t save. Try again.');if(wasPriv&&!upd.private)await sb.from('follows').update({approved:true}).match({following:S.uid,approved:false});if(oldSchool!==upd.school)await syncSchool(oldSchool,upd.school);closeS('#editScrim');await loadAll();toast(upd.private?'Your account is private now.':'Profile saved.')};
 let tourI=0;
 function tourGo(i,smooth=true){const t=$('#tourTrack'),n=t.children.length;tourI=Math.max(0,Math.min(n-1,i));t.scrollTo({left:tourI*t.clientWidth,behavior:smooth?'smooth':'auto'});tourUI()}
 function tourUI(){const n=$('#tourTrack').children.length;$('#tourDots').innerHTML=Array.from({length:n},(_,k)=>`<i class="${k===tourI?'on':''}"></i>`).join('');$('#tourNext').textContent=tourI===n-1?'Get started':'Next';$('#tourSkip').style.visibility=tourI===n-1?'hidden':''}
 function openTour(){$('#tourTiers').innerHTML=TIERS.map((t,j)=>`<div><i style="background:${t.c}"></i>${esc(t.n)}<span>${TIERS[j+1]?`${t.h}–${TIERS[j+1].h} h`:`${t.h}+ h`}</span></div>`).join('');$('#tour').hidden=false;tourI=0;requestAnimationFrame(()=>tourGo(0,false))}
-function closeTour(){LS.set('toured',true);$('#tour').hidden=true}
+function closeTour(){LS.set('toured',true);$('#tour').hidden=true;setTimeout(maybeAskSchool,400)}
 $('#tourNext').onclick=()=>{const n=$('#tourTrack').children.length;if(tourI>=n-1)closeTour();else tourGo(tourI+1)};
 $('#tourSkip').onclick=closeTour;$('#tourBtn').onclick=openTour;
 $('#tourTrack').addEventListener('scroll',()=>{const t=$('#tourTrack'),i=Math.round(t.scrollLeft/Math.max(1,t.clientWidth));if(i!==tourI){tourI=i;tourUI()}},{passive:true});
@@ -890,7 +974,7 @@ applyTheme(document.documentElement.dataset.theme||'auto');
 $('#themeBtn').onclick=()=>{const i=THEMES.findIndex(x=>x[0]===document.documentElement.dataset.theme);const nx=THEMES[(i+1)%THEMES.length];applyTheme(nx[0]);toast(nx[0]==='auto'?'Theme follows your device.':`${nx[1]} mode on.`)};
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(document.documentElement.dataset.theme==='auto')applyTheme('auto')})}catch{}
 $('#outBtn').onclick=async()=>{if(S.active)return toast('End your session before logging out.');await sb.auth.signOut();location.hash='';location.reload()};
-$('#q').oninput=renderPeople;$('#rkMine').onclick=()=>setRk('mine');$('#rkGroups').onclick=()=>setRk('groups');
+$('#q').oninput=renderPeople;$('#rkMine').onclick=()=>setRk('mine');$('#rkGroups').onclick=()=>setRk('groups');$('#rkSchools').onclick=()=>setRk('schools');
 $('#viewX').onclick=closeView;$('#delYes').onclick=doDelete;$('#delNo').onclick=()=>{delAsk=null;closeS('#delScrim')};$('#viewScrim').addEventListener('click',e=>{if(e.target.id==='viewScrim')closeView()});
 $('#grpX').onclick=()=>closeS('#grpScrim');$('#gCreate').onclick=createGroup;
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='joinCode')joinGroup()});
@@ -920,6 +1004,7 @@ async function enter(session){
  setCam(S.cam);renderGoals();go(location.hash.slice(1)||'home');
  try{await loadAll()}catch(e){toast('Couldn\'t load your data. Pull to refresh.',3500)}
  if(S.active&&!S.active.cam)renderLock();
+ setTimeout(maybeAskSchool,600);
 }
 (async()=>{
  if(!window.supabase||!CFG.url||!CFG.key||CFG.url.includes('YOUR_')){$('#setupView').hidden=false;return}

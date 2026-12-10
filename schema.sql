@@ -222,3 +222,11 @@ create policy "own posts update" on public.posts for update to authenticated
     and (proof_path is null or split_part(proof_path, '/', 1) = auth.uid()::text)
     and (recap_path is null or split_part(recap_path, '/', 1) = auth.uid()::text));
 notify pgrst, 'reload schema';
+
+-- v7: profile photos (stored in the videos bucket under the user's own folder).
+alter table public.profiles add column if not exists avatar_path text;
+drop policy if exists "own profile update" on public.profiles;
+create policy "own profile update" on public.profiles for update to authenticated
+  using (auth.uid() = id)
+  with check (auth.uid() = id and (avatar_path is null or split_part(avatar_path, '/', 1) = auth.uid()::text));
+notify pgrst, 'reload schema';

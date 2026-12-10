@@ -314,7 +314,10 @@ textarea.inp{height:86px;padding:12px 14px;resize:vertical}
 </section>
 
 <style>
-.prof{display:flex;align-items:center;gap:14px;padding:8px 0 14px}.prof .av{width:76px;height:76px;font-size:28px}.prof h2{font-size:24px}.prof .bio{margin:4px 0 0;font-size:14px}
+.prof{display:flex;align-items:center;gap:14px;padding:8px 0 14px}.prof .av{width:76px;height:76px;font-size:28px}
+.av.ph{background:var(--card2);display:block;padding:0;overflow:hidden}.av.ph img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.avwrap{position:relative;flex:none;padding:0;border-radius:50%}.avcam{position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;box-shadow:0 0 0 2.5px var(--bg)}.avcam svg{width:14px;height:14px}
+.avedit{display:flex;align-items:center;gap:16px;margin:2px 0 18px}.avedit .av{width:72px;height:72px;font-size:26px}.aveditb{display:flex;flex-direction:column;align-items:flex-start;gap:6px}.aveditb .cta{height:40px;padding:0 16px;font-size:14px;width:auto}.prof h2{font-size:24px}.prof .bio{margin:4px 0 0;font-size:14px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 12px}.stat .num{font-size:22px;display:block}.stat span:last-child{font-size:12.5px;color:var(--mute)}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:130px;padding:8px 0 4px}
@@ -334,7 +337,7 @@ textarea.inp{height:86px;padding:12px 14px;resize:vertical}
 .editb{height:38px;padding:0 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:600;display:inline-flex;align-items:center;gap:6px}.editb svg{width:17px;height:17px}
 </style>
 <section class="view" id="v-profile" aria-label="Account">
- <div class="prof"><div class="av" id="pAv"></div><div style="flex:1"><h2 id="pName"></h2><div class="muted small" id="pHandle"></div><p class="bio" id="pBio"></p></div></div>
+ <div class="prof"><button class="avwrap" id="pAvBtn" aria-label="Change profile photo"><div class="av" id="pAv"></div><span class="avcam"><svg class="i"><use href="#i-cam"/></svg></span></button><div style="flex:1"><h2 id="pName"></h2><div class="muted small" id="pHandle"></div><p class="bio" id="pBio"></p></div></div>
  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="editb" id="editBtn"><svg class="i"><use href="#i-edit"/></svg>Edit profile</button><button class="editb" id="themeBtn" aria-label="Change theme"></button><button class="editb" id="tourBtn"><svg class="i"><use href="#i-help"/></svg>How it works</button><button class="editb" id="outBtn"><svg class="i"><use href="#i-out"/></svg>Log out</button></div>
  <div style="height:14px"></div>
  <div class="stats" id="pStats"></div>
@@ -475,6 +478,8 @@ body{transition:background-color .25s ease,color .25s ease}
 
 <div class="scrim" id="editScrim" role="dialog" aria-modal="true" aria-labelledby="editT"><div class="sheet">
  <div class="hd"><h3 id="editT">Edit profile</h3><button class="xbtn" id="editX" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+ <div class="avedit"><div class="av" id="eAv"></div><div class="aveditb"><button class="cta ghost" id="ePhoto" type="button">Change photo</button><button class="link" id="eRmPhoto" type="button">Remove photo</button></div></div>
+ <input type="file" accept="image/*" id="avFile" hidden>
  <div class="field"><label for="eName">Name</label><input class="inp" id="eName" maxlength="30"></div>
  <div class="field"><label for="eHandle">Username</label><input class="inp" id="eHandle" maxlength="20" autocapitalize="off"></div>
  <div class="field"><label for="eBio">Bio</label><textarea class="inp" id="eBio" maxlength="120"></textarea></div>
@@ -586,7 +591,8 @@ const tierOf=h=>TIERS.reduce((a,t)=>h>=t.h?t:a,TIERS[0]);
 const AVC=[['#141210','#141210'],['#7A4A2B','#7A4A2B'],['#3F5B4E','#3F5B4E'],['#5B4A7A','#5B4A7A'],['#8A5A12','#8A5A12'],['#2F4E6B','#2F4E6B'],['#9A3412','#9A3412']];
 const initials=n=>(n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
 const avStyle=k=>{const c=AVC[[...String(k)].reduce((a,ch)=>a+ch.charCodeAt(0),0)%AVC.length];return `--a:${c[0]};--b:${c[1]}`};
-const av=(name,cls='')=>`<div class="av ${cls}" style="${avStyle(name)}">${esc(initials(name))}</div>`;
+const avUrlOf=uid=>{if(!uid||typeof S==='undefined')return null;const p=uid===S.uid?S.me:S.profiles.get(uid);return p&&p.avatar_path?pubUrl(p.avatar_path):null};
+const av=(name,cls='',uid)=>{const u=avUrlOf(uid);return `<div class="av ${cls}${u?' ph':''}" style="${avStyle(name)}">${u?`<img src="${esc(u)}" alt="" loading="lazy" decoding="async">`:esc(initials(name))}</div>`};
 const fmtH=m=>m>=60?`${Math.floor(m/60)}h ${String(Math.round(m%60)).padStart(2,'0')}m`:`${Math.round(m)}m`;
 const ago=ms=>{const m=Math.max(1,Math.round(ms/60000));return m<60?`${m}m ago`:m<1440?`${Math.round(m/60)}h ago`:`${Math.round(m/1440)}d ago`};
 const dayKey=t=>{const d=new Date(t);return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
@@ -655,7 +661,7 @@ function cardHTML(p){
  const vid=pubUrl(p.video_path),img=pubUrl(p.proof_path),min=smp?p.min:p.minutes;
  const media=smp?`<canvas data-s="${esc(p.id)}"></canvas>`:vid?`<video src="${esc(vid)}${p.thumb_path?'':'#t=0.1'}"${p.thumb_path?` poster="${esc(pubUrl(p.thumb_path))}"`:''} muted loop playsinline preload="metadata" data-pv="${esc(p.id)}"></video>`:img?`<img src="${esc(img)}" alt="Check-in photo">`:`<div class="novm"></div>`;
  const tag=p.filmed?`<span class="tag l ok">${ic('video')}Filmed</span>`:p.verified===false?`<span class="tag l miss">${ic('x')}Missed check-in</span>`:`<span class="tag l ok">${ic('check')}Verified</span>`;
- return `<article class="post"><div class="ph">${av(name)}<div class="who"><b>${esc(name)} <span class="chip" style="--c:${t.c}">${esc(t.n)}</span>${smp?' <span class="small muted">sample</span>':''}</b><span class="small muted">@${esc(handle)}${schoolShort(prof?.school)?' · '+esc(schoolShort(prof?.school)):''} · ${ago(Date.now()-p.ts)}</span></div>${me?'':smp?`<button class="fbtn${fol?' on':''}" data-f="${esc(uid)}">${fol?'Following':'Follow'}</button>`:fBtn(uid)}</div>
+ return `<article class="post"><div class="ph">${av(name,'',p.user_id)}<div class="who"><b>${esc(name)} <span class="chip" style="--c:${t.c}">${esc(t.n)}</span>${smp?' <span class="small muted">sample</span>':''}</b><span class="small muted">@${esc(handle)}${schoolShort(prof?.school)?' · '+esc(schoolShort(prof?.school)):''} · ${ago(Date.now()-p.ts)}</span></div>${me?'':smp?`<button class="fbtn${fol?' on':''}" data-f="${esc(uid)}">${fol?'Following':'Follow'}</button>`:fBtn(uid)}</div>
  <div class="media">${media}${tag}<span class="tag r" data-speed>${smp?'x16':''}</span>${!smp&&p.recap_path?`<button class="rcbtn" data-recap="${esc(p.id)}" aria-label="Watch ${esc(name)}'s recap">${ic('play')}Recap</button>`:''}<div class="ov"><div class="big num" data-clock="${min*60}">${fmtH(min)}</div><div class="sub">${esc(smp?p.subj:p.subject)}</div></div></div>
  <div class="acts"><button data-r="${esc(p.id)}" aria-pressed="${on}">${ic('bolt')}<span>${cnt}</span> Respect</button>${smp?`<span class="small muted" style="margin-left:auto">${p.streak} day streak</span>`:''}</div>
  ${(smp?p.cap:p.caption)?`<div class="cap"><b>${esc(handle)}</b> ${esc(smp?p.cap:p.caption)}</div>`:'<div style="height:10px"></div>'}</article>`;
@@ -663,7 +669,7 @@ function cardHTML(p){
 function renderFeed(){
  const items=feedItems();
  renderRecapRow();
- $('#liveRow').innerHTML=S.active?`<div class="p">${av(S.me.name)}You</div>`:`<p class="muted small" style="margin:0">Nobody's locked in right now.</p>`;
+ $('#liveRow').innerHTML=S.active?`<div class="p">${av(S.me.name,'',S.uid)}You</div>`:`<p class="muted small" style="margin:0">Nobody's locked in right now.</p>`;
  $('#feed').innerHTML=items.length?items.map(cardHTML).join(''):`<div class="empty"><h3>Nobody here yet</h3><p class="muted" style="margin:0">Follow people from Discover or Friends, or lock in and post your first session.</p></div>`;
  hookMedia();
 }
@@ -715,7 +721,7 @@ function compareHTML(key,ids,opt={}){
  const showed=new Set(S.posts.filter(p=>p.verified&&ids.includes(p.user_id)&&dayKey(Date.parse(p.started_at))===tk).map(p=>p.user_id));
  let move='';if(cur&&li>0&&pos){const y=[...rows].sort((a,b)=>b.cum[li-1]-a.cum[li-1]||(b.me-a.me)||a.name.localeCompare(b.name)),yp=y.findIndex(r=>r.me)+1;move=yp===pos?'– Same place as yesterday':yp>pos?`↑ Up ${yp-pos} since yesterday`:`↓ Down ${pos-yp} since yesterday`}
  const lbl=cur?'This week':cs.off===1?'Last week':`${st.toLocaleDateString(undefined,{month:'short',day:'numeric'})} – ${new Date(en-864e5).toLocaleDateString(undefined,{month:'short',day:'numeric'})}`;
- const today=cur?`<div class="today"><b>Today</b><span>${showed.size} of ${rows.length} showed up</span></div><div class="avrow">${rows.map(r=>av(r.full,showed.has(r.id)?'in':'out')).join('')}</div>`:'';
+ const today=cur?`<div class="today"><b>Today</b><span>${showed.size} of ${rows.length} showed up</span></div><div class="avrow">${rows.map(r=>av(r.full,showed.has(r.id)?'in':'out',r.id)).join('')}</div>`:'';
  const nav=`<div class="ctabs" role="group" aria-label="View"><button data-cmp="${esc(key)}|chart" aria-pressed="${cs.tab==='chart'}" aria-label="Chart">${ic('trend')}</button><button data-cmp="${esc(key)}|grid" aria-pressed="${cs.tab==='grid'}" aria-label="Sessions">${ic('grid')}</button></div>
  <div class="wnav"><button class="ib" data-cmp="${esc(key)}|prev" aria-label="Previous week"${cs.off>=3?' disabled':''}>${ic('back')}</button><span class="wl">${esc(lbl)}</span><button class="ib" data-cmp="${esc(key)}|next" aria-label="Next week"${cur?' disabled':''}>${ic('next')}</button></div>`;
  if(cs.tab==='grid'){const ps=S.posts.filter(p=>p.posted&&ids.includes(p.user_id)&&Date.parse(p.started_at)>=st&&Date.parse(p.started_at)<en);
@@ -723,10 +729,10 @@ function compareHTML(key,ids,opt={}){
  const lines=rows.slice(0,8);if(pos>8)lines.push(rows[pos-1]);
  const mx=Math.max(60,...lines.map(r=>r.cum[li])),X=i=>4+i*92/6,Y=v=>92-v/mx*82;
  const svg=`<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${[25,50,75].map(y=>`<line x1="0" x2="100" y1="${y}" y2="${y}" class="gl"/>`).join('')}${[...lines].reverse().map(r=>`<polyline class="${r.me?'me':''}" points="${r.cum.slice(0,li+1).map((v,i)=>`${X(i).toFixed(2)},${Y(v).toFixed(2)}`).join(' ')}"/>`).join('')}</svg>`;
- const pins=[...lines].reverse().map(r=>`<span class="pin${r.me?' me':''}" style="left:${X(li).toFixed(2)}%;top:${Y(r.cum[li]).toFixed(2)}%">${av(r.full)}</span>`).join('');
+ const pins=[...lines].reverse().map(r=>`<span class="pin${r.me?' me':''}" style="left:${X(li).toFixed(2)}%;top:${Y(r.cum[li]).toFixed(2)}%">${av(r.full,'',r.id)}</span>`).join('');
  const days=[...Array(7)].map((_,i)=>{const d=new Date(st);d.setDate(st.getDate()+i);return `<span class="${cur&&i===li?'t':''}">${d.toLocaleDateString(undefined,{weekday:'narrow'})}</span>`}).join('');
  const lead=rows[0]?.min||0,showRows=rows.length>25?rows.filter((r,j)=>j<20||r.me):rows;
- const lb=showRows.map(r=>{const j=rows.indexOf(r);return `<div class="lbr${r.me?' me':''}"><span class="n">${j+1}</span>${av(r.full)}<div class="who"><b>${esc(r.name)}</b><span>${r.n?`avg ${fmtH(r.avg)} · ${r.n} ${r.n===1?'session':'sessions'}`:'No sessions yet'}</span></div><span class="v">${fmtH(r.min)}</span></div><div class="lbbar${r.me?' me':''}"><i style="width:${lead?Math.max(1.5,r.min/lead*100):0}%"></i></div>`}).join('');
+ const lb=showRows.map(r=>{const j=rows.indexOf(r);return `<div class="lbr${r.me?' me':''}"><span class="n">${j+1}</span>${av(r.full,'',r.id)}<div class="who"><b>${esc(r.name)}</b><span>${r.n?`avg ${fmtH(r.avg)} · ${r.n} ${r.n===1?'session':'sessions'}`:'No sessions yet'}</span></div><span class="v">${fmtH(r.min)}</span></div><div class="lbbar${r.me?' me':''}"><i style="width:${lead?Math.max(1.5,r.min/lead*100):0}%"></i></div>`}).join('');
  return `<div class="cmp">${today}${nav}<div class="ccard"><div class="ctop"><div><div class="num">${fmtH(total)}</div><div class="lbl">${esc(opt.label||'Together')} ${cur?'this week':'that week'}</div></div>${pos?`<span class="pos">#${pos} of ${rows.length}</span>`:''}</div>${move?`<div class="cmove">${move}</div>`:''}<div class="chart">${svg}${pins}</div><div class="cdays">${days}</div></div>
  ${opt.empty?`<p class="small muted" style="margin:12px 2px 0">${esc(opt.empty)}</p>`:''}<div class="lb"><h4>Leaderboard</h4>${lb}</div></div>`;
 }
@@ -752,7 +758,7 @@ function renderGroups(){
  if(S.og){const g=S.groups.find(x=>x.id===S.og);if(g)return groupDetail(g,el);S.og=null}
  el.innerHTML=`<div class="join"><input class="inp" id="joinCode" placeholder="Join with a code" maxlength="6" autocomplete="off" aria-label="Group code"><button id="joinBtn">Join</button></div>
  <button class="cta" id="newGrp" style="margin-bottom:16px">Create a group</button>
- ${S.groups.length?S.groups.map(g=>{const ms=standings(g),pos=ms.findIndex(p=>p.me)+1;return `<button class="gcard" data-og="${esc(g.id)}"><div class="who"><b>${esc(g.name)}</b><span class="small muted">You're #${pos} of ${ms.length} · ${ms[0]?.me?'you lead':esc((ms[0]?.name||'').split(' ')[0])+' leads'}</span></div><div class="stackav">${ms.slice(0,4).map(p=>av(p.name)).join('')}</div></button>`}).join(''):`<div class="empty"><h3>No groups yet</h3><p class="muted" style="margin:0">Make a group with your friends. Whoever has the most verified hours by Sunday night wins the week.</p></div>`}`;
+ ${S.groups.length?S.groups.map(g=>{const ms=standings(g),pos=ms.findIndex(p=>p.me)+1;return `<button class="gcard" data-og="${esc(g.id)}"><div class="who"><b>${esc(g.name)}</b><span class="small muted">You're #${pos} of ${ms.length} · ${ms[0]?.me?'you lead':esc((ms[0]?.name||'').split(' ')[0])+' leads'}</span></div><div class="stackav">${ms.slice(0,4).map(p=>av(p.name,'',p.id)).join('')}</div></button>`}).join(''):`<div class="empty"><h3>No groups yet</h3><p class="muted" style="margin:0">Make a group with your friends. Whoever has the most verified hours by Sunday night wins the week.</p></div>`}`;
 }
 function groupDetail(g,el){cmpRender['g:'+g.id]=renderGroups;
  const ms=standings(g),i=Math.max(0,ms.findIndex(p=>p.me)),me=ms[i]||{w:0},mx=Math.max(.5,...ms.map(p=>p.w));
@@ -766,7 +772,7 @@ function groupDetail(g,el){cmpRender['g:'+g.id]=renderGroups;
 function openCreate(){
  $('#gName').value='';$('#gStakes').value='';
  const ppl=[...S.profiles.values()].filter(p=>p.id!==S.uid).sort((a,b)=>(S.follows.has(b.id)-S.follows.has(a.id))||a.name.localeCompare(b.name));
- $('#gPick').innerHTML=ppl.length?ppl.map(p=>`<label class="pickrow"><input type="checkbox" value="${esc(p.id)}"${S.follows.has(p.id)?' checked':''}>${av(p.name)}<span class="who"><b>${esc(p.name)}</b> <span class="small muted">@${esc(p.handle||'')}</span></span></label>`).join(''):`<p class="muted small" style="padding:10px 0">No friends on Locked In yet. Create the group and share its code.</p>`;
+ $('#gPick').innerHTML=ppl.length?ppl.map(p=>`<label class="pickrow"><input type="checkbox" value="${esc(p.id)}"${S.follows.has(p.id)?' checked':''}>${av(p.name,'',p.id)}<span class="who"><b>${esc(p.name)}</b> <span class="small muted">@${esc(p.handle||'')}</span></span></label>`).join(''):`<p class="muted small" style="padding:10px 0">No friends on Locked In yet. Create the group and share its code.</p>`;
  openS('#grpScrim');
 }
 async function createGroup(){
@@ -796,14 +802,14 @@ function renderPeople(){
  const real=[...S.profiles.values()].filter(p=>p.id!==S.uid).map(p=>({id:p.id,name:p.name,sub:'@'+(p.handle||'')+(p.private?' · private':''),w:wk(p.id),f:S.follows.has(p.id),real:1}));
  const smp=SAMPLE.map(p=>({id:p.id,name:p.name,sub:`${p.subj} · sample`,w:p.wk,f:S.sf.has(p.id)}));
  const list=[...real,...smp].filter(p=>!q||(p.name+' '+p.sub).toLowerCase().includes(q));
- $('#people').innerHTML=list.length?list.map(p=>{const t=tierOf(p.w);return `<div class="row">${av(p.name)}<div class="who"><b>${esc(p.name)}</b> <span class="chip" style="--c:${t.c}">${esc(t.n)}</span><div class="small muted">${esc(p.sub)}</div></div>${p.real?fBtn(p.id):`<button class="fbtn${p.f?' on':''}" data-f="${esc(p.id)}">${p.f?'Following':'Follow'}</button>`}</div>`}).join(''):`<p class="muted" style="padding:12px 0">No one matches "${esc(q)}".</p>`;
+ $('#people').innerHTML=list.length?list.map(p=>{const t=tierOf(p.w);return `<div class="row">${av(p.name,'',p.id)}<div class="who"><b>${esc(p.name)}</b> <span class="chip" style="--c:${t.c}">${esc(t.n)}</span><div class="small muted">${esc(p.sub)}</div></div>${p.real?fBtn(p.id):`<button class="fbtn${p.f?' on':''}" data-f="${esc(p.id)}">${p.f?'Following':'Follow'}</button>`}</div>`}).join(''):`<p class="muted" style="padding:12px 0">No one matches "${esc(q)}".</p>`;
  const inb=S.inbox.map(id=>S.profiles.get(id)).filter(Boolean);
  $('#reqCard').hidden=!inb.length;
- $('#reqList').innerHTML=inb.map(p=>`<div class="row">${av(p.name)}<div class="who"><b>${esc(p.name)}</b><div class="small muted">@${esc(p.handle||'')} wants to follow you</div></div><button class="fbtn" data-acc="${esc(p.id)}">Accept</button><button class="fbtn on" data-dec="${esc(p.id)}">Decline</button></div>`).join('');
+ $('#reqList').innerHTML=inb.map(p=>`<div class="row">${av(p.name,'',p.id)}<div class="who"><b>${esc(p.name)}</b><div class="small muted">@${esc(p.handle||'')} wants to follow you</div></div><button class="fbtn" data-acc="${esc(p.id)}">Accept</button><button class="fbtn on" data-dec="${esc(p.id)}">Decline</button></div>`).join('');
 }
 function renderProfile(){
  const s=stats(),m=S.me;
- $('#pAv').textContent=initials(m.name);$('#pAv').setAttribute('style',avStyle(m.name));$('#pName').textContent=m.name;$('#pHandle').innerHTML='@'+esc(m.handle||'')+(schoolShort(m.school)?` · ${esc(schoolShort(m.school))}`:'')+(m.private?` · ${ic('lock')} Private`:'');
+ {const u=avUrlOf(S.uid);$('#pAv').innerHTML=u?`<img src="${esc(u)}" alt="">`:esc(initials(m.name));$('#pAv').classList.toggle('ph',!!u)}$('#pAv').setAttribute('style',avStyle(m.name));$('#pName').textContent=m.name;$('#pHandle').innerHTML='@'+esc(m.handle||'')+(schoolShort(m.school)?` · ${esc(schoolShort(m.school))}`:'')+(m.private?` · ${ic('lock')} Private`:'');
  const v30=s.mine.filter(p=>p.verified),avg=v30.length?v30.reduce((a,p)=>a+p.minutes,0)/v30.length:0,wkN=s.mine.filter(p=>p.verified&&Date.now()-Date.parse(p.started_at)<WEEK).length,best=v30.reduce((a,p)=>Math.max(a,p.minutes),0);
  $('#pStats2').innerHTML=`<div class="stat"><span class="num">${avg?fmtH(avg):'–'}</span><span>Avg session</span></div><div class="stat"><span class="num">${wkN}</span><span>Sessions this week</span></div><div class="stat"><span class="num">${best?fmtH(best):'–'}</span><span>Longest</span></div>`;$('#pBio').textContent=m.bio||'Add a bio so friends know what you study.';
  $('#pStats').innerHTML=`<div class="stat"><span class="num">${s.st}</span><span>Day streak</span></div><div class="stat"><span class="num">${fmtH(s.wk*60)}</span><span>This week</span></div><div class="stat"><span class="num" style="color:${s.tier.c}">${esc(s.tier.n)}</span><span>Rank</span></div>`;
@@ -950,13 +956,13 @@ async function removeRecap(id){const p=S.posts.find(x=>x.id===id);if(!p?.recap_p
 function recapList(){return S.posts.filter(p=>p.recap_path&&p.posted&&Date.now()-Date.parse(p.recap_at||p.posted_at||p.started_at)<7*864e5).sort((a,b)=>{const fa=a.user_id===S.uid||S.follows.has(a.user_id),fb=b.user_id===S.uid||S.follows.has(b.user_id);return (fb-fa)||Date.parse(b.recap_at||b.started_at)-Date.parse(a.recap_at||a.started_at)})}
 const openRecapPost=()=>S.posts.find(p=>p.user_id===S.uid&&p.posted&&p.verified&&!p.recap_path&&recapLeft(p)>0);
 function renderRecapRow(){const L=recapList(),seen=new Set(LS.get('seenRecaps',[])),mo=openRecapPost();$('#recapWrap').hidden=false;$('#recapCount').textContent=L.length?`${L.length} this week`:'None yet';
- $('#recapRow').innerHTML=`<button class="rcap add${mo?' rnow':''}" data-recadd aria-label="${mo?'Record your recap':'How recaps work'}"><div class="av">${mo?ic('video'):'+'}</div><span>${mo?fmtClock(recapLeft(mo))+' left':'Add yours'}</span></button>`+L.slice(0,30).map(p=>{const nm=p.user_id===S.uid?S.me.name:nameOf(p.user_id);return `<button class="rcap${seen.has(p.id)?' seen':''}" data-recap="${esc(p.id)}" aria-label="Watch ${esc(nm)}'s recap">${av(nm)}<span>${esc(p.user_id===S.uid?'You':nm.split(' ')[0])}</span></button>`}).join('')}
+ $('#recapRow').innerHTML=`<button class="rcap add${mo?' rnow':''}" data-recadd aria-label="${mo?'Record your recap':'How recaps work'}"><div class="av">${mo?ic('video'):'+'}</div><span>${mo?fmtClock(recapLeft(mo))+' left':'Add yours'}</span></button>`+L.slice(0,30).map(p=>{const nm=p.user_id===S.uid?S.me.name:nameOf(p.user_id);return `<button class="rcap${seen.has(p.id)?' seen':''}" data-recap="${esc(p.id)}" aria-label="Watch ${esc(nm)}'s recap">${av(nm,'',p.user_id)}<span>${esc(p.user_id===S.uid?'You':nm.split(' ')[0])}</span></button>`}).join('')}
 const reelObs=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector('video');if(!v)return;if(e.isIntersecting){v.currentTime=0;v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{});e.target.querySelector('.rsnd').hidden=false});const id=e.target.dataset.rid,seen=new Set(LS.get('seenRecaps',[]));seen.add(id);LS.set('seenRecaps',[...seen].slice(-300))}else v.pause()}),{threshold:.6});
 function openReels(startId){
  const L=recapList();if(!L.length)return;let i=Math.max(0,L.findIndex(p=>p.id===startId));
  $('#reelTrack').innerHTML=L.map(p=>{const pr=S.profiles.get(p.user_id)||{},nm=p.user_id===S.uid?S.me.name:(pr.name||'Someone'),sc=schoolShort(pr.school);
   return `<section class="reel" data-rid="${esc(p.id)}"><video src="${esc(recapUrl(p))}" playsinline loop preload="metadata"></video><div class="rpaused" hidden>${ic('play')}</div><button class="rsnd" hidden>Tap for sound</button>
-  <div class="rinfo"><div class="rwho">${av(nm)}<div><b>${esc(p.user_id===S.uid?'You':nm)}</b><span>@${esc(pr.handle||'')}${sc?' · '+esc(sc):''} · ${ago(Date.now()-Date.parse(p.recap_at||p.started_at))}</span></div></div>
+  <div class="rinfo"><div class="rwho">${av(nm,'',p.user_id)}<div><b>${esc(p.user_id===S.uid?'You':nm)}</b><span>@${esc(pr.handle||'')}${sc?' · '+esc(sc):''} · ${ago(Date.now()-Date.parse(p.recap_at||p.started_at))}</span></div></div>
   <div class="rsess"><span class="rchip">${ic(p.filmed?'video':'check')}${fmtH(p.minutes)} · ${esc(p.subject||'Study session')}</span><button data-reelpv="${esc(p.id)}">See session</button></div></div><div class="rbar"><i></i></div></section>`}).join('');
  $('#reels').hidden=false;const tr=$('#reelTrack');
  tr.querySelectorAll('.reel').forEach(sec=>{reelObs.observe(sec);const v=sec.querySelector('video'),bar=sec.querySelector('.rbar i');v.addEventListener('timeupdate',()=>{if(v.duration)bar.style.width=(v.currentTime/v.duration*100)+'%'})});
@@ -970,6 +976,23 @@ $('#recPost').onclick=postRecap;$('#reelsX').onclick=closeReels;
 $('#reelTrack').addEventListener('click',e=>{const pv=e.target.closest('[data-reelpv]');if(pv){const id=pv.dataset.reelpv;closeReels();openView(id);return}
  const sec=e.target.closest('.reel');if(!sec)return;const v=sec.querySelector('video');if(e.target.closest('.rsnd')){v.muted=false;v.play().catch(()=>{});e.target.closest('.rsnd').hidden=true;return}
  if(v.paused){v.play().catch(()=>{});sec.querySelector('.rpaused').hidden=true}else{v.pause();sec.querySelector('.rpaused').hidden=false}});
+function renderEditAv(){const u=avUrlOf(S.uid),e=$('#eAv');e.setAttribute('style',avStyle(S.me.name));e.innerHTML=u?`<img src="${esc(u)}" alt="">`:esc(initials(S.me.name));e.classList.toggle('ph',!!u);$('#eRmPhoto').hidden=!u}
+async function squareJpeg(file,size=360){const url=URL.createObjectURL(file);try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});const w=img.naturalWidth,h=img.naturalHeight,m=Math.min(w,h);const c=document.createElement('canvas');c.width=c.height=size;c.getContext('2d').drawImage(img,(w-m)/2,(h-m)/2,m,m,0,0,size,size);return await new Promise(r=>c.toBlob(r,'image/jpeg',.86))}finally{URL.revokeObjectURL(url)}}
+let avBusy=false;
+async function setAvatar(file){
+ if(!file||avBusy)return;if(file.type&&!file.type.startsWith('image/'))return toast('Pick a photo.');
+ avBusy=true;toast('Updating your photo…',15000);
+ try{const blob=await squareJpeg(file);if(!blob)throw new Error('bad image');const path=`${S.uid}/avatar-${Date.now()}.jpg`;
+  const up1=await sb.storage.from('videos').upload(path,blob,{contentType:'image/jpeg',upsert:false,cacheControl:'3600'});if(up1.error)throw up1.error;
+  const old=S.me.avatar_path;const r=await sb.from('profiles').update({avatar_path:path}).eq('id',S.uid).select('id');if(r.error||!r.data?.length)throw r.error||new Error('not saved');
+  if(old)Promise.resolve(sb.storage.from('videos').remove([old])).catch(()=>{});
+  S.me.avatar_path=path;renderEditAv();await loadAll();renderEditAv();toast('Profile photo updated.')}
+ catch(e){console.warn('avatar',e);toast('Couldn\'t update your photo. Try a different one.',3600)}
+ finally{avBusy=false}
+}
+async function removeAvatar(){const old=S.me.avatar_path;if(!old)return;const r=await sb.from('profiles').update({avatar_path:null}).eq('id',S.uid);if(r.error)return toast('Couldn\'t remove your photo. Try again.');Promise.resolve(sb.storage.from('videos').remove([old])).catch(()=>{});S.me.avatar_path=null;renderEditAv();await loadAll();renderEditAv();toast('Photo removed.')}
+$('#avFile').onchange=e=>{const f=e.target.files[0];e.target.value='';setAvatar(f)};
+$('#ePhoto').onclick=()=>$('#avFile').click();$('#pAvBtn').onclick=()=>$('#avFile').click();$('#eRmPhoto').onclick=removeAvatar;
 let delAsk=null;
 function askDelete(kind,id){
  const p=S.posts.find(x=>x.id===id);if(!p)return;delAsk={kind,id};
@@ -1063,7 +1086,7 @@ $('#camResume').onclick=async()=>{try{await getCam();keepAwake();if(!capT)startC
 $('#ckFile').onchange=e=>{const fl=e.target.files[0];e.target.value='';if(!fl||!S.active)return;proofFile=fl;const pv=$('#ckPrev');pv.src=URL.createObjectURL(fl);pv.style.display='block';S.active.ck='ok';saveActive();setTimeout(()=>closeS('#ckScrim'),700);toast('Verified. Back to work.')};
 $('#vidFile').onchange=e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;if(fl.size>50*1024*1024)return toast('That video is over 50 MB. Try a shorter clip.',3500);vidFile=fl;thumbFile=null;makeThumb(fl).then(t=>{if(vidFile===fl)thumbFile=t});const v=$('#vidPrev');v.src=URL.createObjectURL(fl);v.style.display='block';v.play().catch(()=>{});$('#vidLbl').textContent='Swap video'};
 $('#postBtn').onclick=()=>savePost(true);$('#saveBtn').onclick=()=>savePost(false);$('#postX').onclick=()=>savePost(false);
-$('#editBtn').onclick=()=>{const m=S.me;$('#eName').value=m.name;$('#eHandle').value=m.handle||'';$('#eBio').value=m.bio||'';$('#eGoal').value=m.goal||120;$('#ePriv').checked=!!m.private;$('#eSchool').value=m.school||'';openS('#editScrim')};
+$('#editBtn').onclick=()=>{renderEditAv();const m=S.me;$('#eName').value=m.name;$('#eHandle').value=m.handle||'';$('#eBio').value=m.bio||'';$('#eGoal').value=m.goal||120;$('#ePriv').checked=!!m.private;$('#eSchool').value=m.school||'';openS('#editScrim')};
 $('#editX').onclick=()=>closeS('#editScrim');
 $('#eSave').onclick=async()=>{const upd={name:$('#eName').value.trim()||'Member',handle:($('#eHandle').value.trim()||S.me.handle).replace(/[^\w.]/g,'').toLowerCase(),bio:$('#eBio').value.trim(),goal:+$('#eGoal').value,private:$('#ePriv').checked,school:$('#eSchool').value||null};const wasPriv=!!S.me.private,oldSchool=S.me.school||null;const {error}=await sb.from('profiles').update(upd).eq('id',S.uid);if(error)return toast(String(error.code)==='23505'?'That username is taken.':'Couldn\'t save. Try again.');if(wasPriv&&!upd.private)await sb.from('follows').update({approved:true}).match({following:S.uid,approved:false});if(oldSchool!==upd.school)await syncSchool(oldSchool,upd.school);closeS('#editScrim');await loadAll();toast(upd.private?'Your account is private now.':'Profile saved.')};
 let tourI=0;

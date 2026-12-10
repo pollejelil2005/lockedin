@@ -273,11 +273,13 @@ textarea.inp{height:86px;padding:12px 14px;resize:vertical}
   <div class="field"><label for="subj">What are you studying?</label><input class="inp" id="subj" list="subjList" placeholder="e.g. Business Math, Ch. 7" maxlength="40" autocomplete="off"><datalist id="subjList"></datalist></div>
   <div class="field"><label>Session length</label><div class="goals" id="goals"></div></div>
   <label class="tog"><span><b>Record me while I study</b><span class="small muted">Your camera films you the whole session. It becomes a time-lapse on your account and counts as proof.</span></span><input type="checkbox" id="camMode"><i></i></label>
+  <button class="tog lockme" id="lockMeBtn" type="button"><span><b>Lock my phone</b><span class="small muted" id="lockMeSub">Only Locked In works until you're done. Takes a minute to set up once.</span></span><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg></button>
   <button class="cta" id="startBtn"></button>
   <div class="rules"><svg class="i"><use href="#i-cam"/></svg><span id="rulesTxt"></span></div>
  </div>
  <div class="lockwrap" id="lockRun" hidden>
   <span class="status" id="ckStatus"></span>
+  <div class="locktip" id="lockTip" hidden><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span id="lockTipT"></span><button type="button" id="lockTipHow">How?</button><button type="button" class="ib" id="lockTipX" aria-label="Hide this tip"><svg class="i"><use href="#i-x"/></svg></button></div>
   <div class="camv" id="camBox" hidden>
    <video id="camLive" muted playsinline autoplay></video>
    <span class="rec" id="recTag">REC</span>
@@ -379,6 +381,11 @@ body{transition:background-color .25s ease,color .25s ease}
 .sum div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}.sum b{display:block;font:700 18px var(--num);letter-spacing:-.02em}.sum span{font-size:12px;color:var(--mute)}
 .prev{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:16px;background:#000;display:none;margin-bottom:10px}
 .btns{display:grid;gap:10px;margin-top:6px}
+.lockme{margin-bottom:14px}.lockme svg{color:var(--mute);width:20px;height:20px}
+.lead2{margin:0 0 14px;color:var(--mute);font-size:15px;line-height:1.5}.lead2 b{color:var(--ink)}
+.steps{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px 6px;margin-bottom:12px}.steps h4{margin:0 0 8px;font-size:15px}
+.steps ol{margin:0;padding-left:20px}.steps li{margin:0 0 9px;font-size:14.5px;line-height:1.45}
+.locktip{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 6px 8px 12px;margin:-4px 0 14px;font-size:13.5px}.locktip>svg{width:18px;height:18px;flex:none}.locktip span{flex:1}.locktip button:not(.ib){font-weight:700;padding:6px 8px}.locktip .ib{width:32px;height:32px}.locktip .ib svg{width:16px;height:16px}
 #delScrim{z-index:55}
 .vw{width:100%;max-height:66dvh;border-radius:16px;background:#000;display:block;object-fit:contain;margin-bottom:12px}
 #pHandle svg{width:13px;height:13px;vertical-align:-2px}
@@ -442,6 +449,38 @@ body{transition:background-color .25s ease,color .25s ease}
  <h3 id="delT" style="font-size:22px;margin-bottom:6px"></h3>
  <p class="muted" id="delMsg" style="margin:0 0 16px"></p>
  <div class="btns"><button class="cta hot" id="delYes"></button><button class="cta ghost" id="delNo">Cancel</button></div>
+</div></div>
+<div class="scrim" id="lockScrim" role="dialog" aria-modal="true" aria-labelledby="lockT"><div class="sheet">
+ <div class="hd"><h3 id="lockT">Lock your phone</h3><button class="xbtn" id="lockX" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+ <div class="seg" role="group" aria-label="Your device" id="lockSeg"><button id="lsIos" aria-pressed="true">iPhone / iPad</button><button id="lsAnd" aria-pressed="false">Android</button></div>
+ <div id="lockIos">
+  <p class="lead2">Your phone has a built-in lock called <b>Guided Access</b>. It keeps you inside Locked In, hides notifications, and only unlocks with your code. Your camera keeps recording the whole time.</p>
+  <div class="steps"><h4>Set it up once</h4>
+   <ol><li>Open <b>Settings</b>, then <b>Accessibility</b>, then <b>Guided Access</b>, and turn it on.</li>
+   <li>Tap <b>Passcode Settings</b>, then <b>Set Guided Access Passcode</b>. Tip: have a friend set it so you can't cheat.</li>
+   <li>Turn on <b>Accessibility Shortcut</b>.</li>
+   <li>Set <b>Display Auto-Lock</b> to <b>Never</b> so your screen stays on and keeps recording.</li></ol></div>
+  <div class="steps"><h4>Every session</h4>
+   <ol><li>Hit <b>Lock in</b> here first.</li>
+   <li>Triple-click the <b class="btnName">side button</b> (or the Home button on older models).</li>
+   <li>Optional: tap <b>Options</b>, then <b>Time Limit</b>, and set it to your session length.</li>
+   <li>Tap <b>Start</b>. You're locked in.</li>
+   <li>Done? Triple-click again, enter your code, and tap <b>End</b>. Then end your session here.</li></ol></div>
+  <p class="small muted" style="margin:0">Want to block apps all day, not just during a session? Use <b>Settings</b>, then <b>Screen Time</b>, then <b>Downtime</b>.</p>
+ </div>
+ <div id="lockAnd" hidden>
+  <p class="lead2">Android has a built-in lock called <b>App pinning</b>. It keeps this app on screen until you unpin it with your PIN.</p>
+  <div class="steps"><h4>Set it up once</h4>
+   <ol><li>Open <b>Settings</b>, then <b>Security</b> (on some phones <b>Security &amp; privacy</b>, then <b>More security settings</b>).</li>
+   <li>Turn on <b>App pinning</b>, and turn on <b>Ask for PIN before unpinning</b>.</li></ol></div>
+  <div class="steps"><h4>Every session</h4>
+   <ol><li>Hit <b>Lock in</b> here first.</li>
+   <li>Open <b>Recent apps</b>, tap the icon at the top of Locked In, and tap <b>Pin</b>.</li>
+   <li>Done? Swipe up and hold (or hold <b>Back</b> and <b>Recent apps</b>), then enter your PIN.</li></ol></div>
+  <p class="small muted" style="margin:0">Menu names change a bit between phone brands. For all-day blocking, use <b>Digital Wellbeing</b>, then <b>Focus mode</b>.</p>
+ </div>
+ <label class="chk" style="margin-top:14px"><input type="checkbox" id="lockReady"><span>It's set up. Remind me to lock my phone when I start a session.</span></label>
+ <button class="cta" id="lockDone" style="margin-top:8px">Got it</button>
 </div></div>
 <div class="scrim" id="askScrim" role="dialog" aria-modal="true" aria-labelledby="askT"><div class="sheet">
  <h3 id="askT" style="font-size:22px;margin-bottom:6px">End early?</h3>
@@ -672,13 +711,13 @@ async function start(){
   frames=[];startCapture(g);keepAwake();
   S.active={start:Date.now(),goal:g,subj,cam:true,ck:'cam',pingAt:Infinity};
  }else{const lo=g*60000*.25,hi=g*60000*.75;S.active={start:Date.now(),goal:g,subj,cam:false,pingAt:Date.now()+Math.max(30000,lo+Math.random()*(hi-lo)),ck:null}}
- saveActive();renderLock();renderFeed();toast(S.cam?'Recording. Get to work.':'Locked in. Put your phone down.');
+ saveActive();renderLock();renderFeed();scrollTo({top:0,behavior:'smooth'});toast(S.cam?'Recording. Get to work.':'Locked in. Put your phone down.');
 }
 function saveActive(){LS.set('active',S.active&&!S.active.cam?S.active:null)}
 function renderLock(){
  const a=S.active;$('#lockIdle').hidden=!!a;$('#lockRun').hidden=!a;$('#navLock').classList.toggle('run',!!a);$('#navLockT').textContent=a?'Live':'Lock in';
  clearInterval(tick);if(!a)return;
- $('#runSubj').textContent=a.subj;$('#camBox').hidden=!a.cam;$('#ringBox').hidden=!!a.cam;$('#testPing').hidden=!!a.cam;
+ updLockTip();$('#runSubj').textContent=a.subj;$('#camBox').hidden=!a.cam;$('#ringBox').hidden=!!a.cam;$('#testPing').hidden=!!a.cam;
  const up=()=>{const el=(Date.now()-a.start)/1000,g=a.goal*60,pc=Math.min(1,el/g),mm=Math.floor(el/60),ss=Math.floor(el%60);
   const txt=`${mm>=60?Math.floor(mm/60)+':'+String(mm%60).padStart(2,'0'):String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`,sub=el>=g?'Goal hit. Keep going or end it.':`of ${fmtH(a.goal)}`;
   $('#clock').textContent=txt;$('#clockSub').textContent=sub;$('#ringFg').style.strokeDashoffset=326.7*(1-pc);
@@ -832,6 +871,17 @@ $('#tourSkip').onclick=closeTour;$('#tourBtn').onclick=openTour;
 $('#tourTrack').addEventListener('scroll',()=>{const t=$('#tourTrack'),i=Math.round(t.scrollLeft/Math.max(1,t.clientWidth));if(i!==tourI){tourI=i;tourUI()}},{passive:true});
 addEventListener('resize',()=>{if(!$('#tour').hidden)tourGo(tourI,false)});
 if(!LS.get('toured',false))openTour();
+const UA=navigator.userAgent,IPAD=/iPad/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),IOS=IPAD||/iPhone|iPod/.test(UA),ANDROID=/Android/i.test(UA);
+const BTN=IPAD?'top button':'side button';
+function lockSeg(which){const ios=which==='ios';$('#lsIos').setAttribute('aria-pressed',ios);$('#lsAnd').setAttribute('aria-pressed',!ios);$('#lockIos').hidden=!ios;$('#lockAnd').hidden=ios}
+function openLock(){document.querySelectorAll('.btnName').forEach(e=>e.textContent=BTN);lockSeg(ANDROID?'and':'ios');$('#lockReady').checked=!!LS.get('lockReady',false);openS('#lockScrim')}
+function lockTipText(){return ANDROID?'Pin this app: Recent apps, tap the app icon, then Pin.':`Lock your phone: triple-click the ${BTN}, then tap Start.`}
+$('#lockMeBtn').onclick=openLock;$('#lockTipHow').onclick=openLock;$('#lockX').onclick=()=>closeS('#lockScrim');
+$('#lsIos').onclick=()=>lockSeg('ios');$('#lsAnd').onclick=()=>lockSeg('and');
+$('#lockDone').onclick=()=>{LS.set('lockReady',$('#lockReady').checked);if($('#lockReady').checked)LS.set('lockTipOff',false);closeS('#lockScrim');updLockTip();toast($('#lockReady').checked?'Nice. We\'ll remind you when you lock in.':'You can open this again from the Lock in tab.')};
+$('#lockTipX').onclick=()=>{LS.set('lockTipOff',true);updLockTip()};
+function updLockTip(){$('#lockMeSub').textContent=LS.get('lockReady',false)?'Set up. Triple-click to lock once your session starts.'.replace('Triple-click',ANDROID?'Pin the app':'Triple-click'):'Only Locked In works until you\'re done. Takes a minute to set up once.';
+ const show=!!S.active&&!LS.get('lockTipOff',false);$('#lockTip').hidden=!show;if(show)$('#lockTipT').textContent=lockTipText()}
 const THEMES=[['auto','Auto','auto'],['light','Light','sun'],['dark','Dark','moon']];
 function applyTheme(t){const r=document.documentElement;r.dataset.theme=t;try{localStorage.setItem('li2:theme',t)}catch{}
  const dark=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.querySelector('meta[name=theme-color]').content=dark?'#0A0A0A':'#FFFFFF';

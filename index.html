@@ -389,7 +389,8 @@ body{transition:background-color .25s ease,color .25s ease}
 .prev{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:16px;background:#000;display:none;margin-bottom:10px}
 .btns{display:grid;gap:10px;margin-top:6px}
 .recaps{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 14px;scrollbar-width:none}.recaps::-webkit-scrollbar{display:none}
-.rcap{display:flex;flex-direction:column;align-items:center;gap:6px;width:66px;flex:none;font-size:12px;font-weight:600}.rcap .av{width:62px;height:62px;font-size:20px;box-shadow:0 0 0 2px var(--bg),0 0 0 4.5px var(--ink)}.rcap.seen .av{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--line)}.rcap span{max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rcap{display:flex;flex-direction:column;align-items:center;gap:6px;width:66px;flex:none;font-size:12px;font-weight:600}.rcap .av{width:62px;height:62px;font-size:20px;box-shadow:0 0 0 2px var(--bg),0 0 0 4.5px var(--ink)}.rcap.seen .av{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--line)}.rcap.add .av{background:var(--card2);color:var(--ink);box-shadow:none;border:2px dashed var(--mute);font-size:28px;font-weight:500}.rcap.add.rnow .av{background:var(--ink);color:var(--bg);border:none}.rcap.add .av svg{width:24px;height:24px}
+.rcap span{max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rcbtn{position:absolute;right:10px;bottom:10px;z-index:2;display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px;border-radius:999px;background:rgb(255 255 255/.92);color:#0A0A0A;font-size:13px;font-weight:700}.rcbtn svg{width:13px;height:13px}
 .ratimer{display:flex;align-items:baseline;gap:10px;margin:0 0 16px}.ratimer .num{font-size:40px}.ratimer span:last-child{color:var(--mute);font-size:14px}
 .recorder,.reels{position:fixed;inset:0;z-index:72;background:#000;color:#fff;animation:fade .2s ease}
@@ -947,8 +948,9 @@ async function postRecap(){
 function closeRecorder(){stopRec();clearInterval(recWinT);recStream?.getTracks().forEach(t=>t.stop());recStream=null;recMR=null;const pv=$('#recPlay');pv.pause();pv.removeAttribute('src');pv.load();if(recUrl){URL.revokeObjectURL(recUrl);recUrl=null}$('#recLive').srcObject=null;$('#recorder').hidden=true;recPost=null;recBlob=null}
 async function removeRecap(id){const p=S.posts.find(x=>x.id===id);if(!p?.recap_path)return;try{const {data,error}=await sb.storage.from('videos').remove([p.recap_path]);if(error||!data?.length)throw error||new Error('not removed');const r=await sb.from('posts').update({recap_path:null}).eq('id',id);if(r.error)throw r.error}catch(e){return toast('Couldn\'t remove the recap. Try again.')}closeView();await loadAll();toast('Recap removed.')}
 function recapList(){return S.posts.filter(p=>p.recap_path&&p.posted&&Date.now()-Date.parse(p.recap_at||p.posted_at||p.started_at)<7*864e5).sort((a,b)=>{const fa=a.user_id===S.uid||S.follows.has(a.user_id),fb=b.user_id===S.uid||S.follows.has(b.user_id);return (fb-fa)||Date.parse(b.recap_at||b.started_at)-Date.parse(a.recap_at||a.started_at)})}
-function renderRecapRow(){const L=recapList(),seen=new Set(LS.get('seenRecaps',[]));$('#recapWrap').hidden=!L.length;$('#recapCount').textContent=L.length?`${L.length} this week`:'';
- $('#recapRow').innerHTML=L.slice(0,30).map(p=>{const nm=p.user_id===S.uid?S.me.name:nameOf(p.user_id);return `<button class="rcap${seen.has(p.id)?' seen':''}" data-recap="${esc(p.id)}" aria-label="Watch ${esc(nm)}'s recap">${av(nm)}<span>${esc(p.user_id===S.uid?'You':nm.split(' ')[0])}</span></button>`}).join('')}
+const openRecapPost=()=>S.posts.find(p=>p.user_id===S.uid&&p.posted&&p.verified&&!p.recap_path&&recapLeft(p)>0);
+function renderRecapRow(){const L=recapList(),seen=new Set(LS.get('seenRecaps',[])),mo=openRecapPost();$('#recapWrap').hidden=false;$('#recapCount').textContent=L.length?`${L.length} this week`:'None yet';
+ $('#recapRow').innerHTML=`<button class="rcap add${mo?' rnow':''}" data-recadd aria-label="${mo?'Record your recap':'How recaps work'}"><div class="av">${mo?ic('video'):'+'}</div><span>${mo?fmtClock(recapLeft(mo))+' left':'Add yours'}</span></button>`+L.slice(0,30).map(p=>{const nm=p.user_id===S.uid?S.me.name:nameOf(p.user_id);return `<button class="rcap${seen.has(p.id)?' seen':''}" data-recap="${esc(p.id)}" aria-label="Watch ${esc(nm)}'s recap">${av(nm)}<span>${esc(p.user_id===S.uid?'You':nm.split(' ')[0])}</span></button>`}).join('')}
 const reelObs=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector('video');if(!v)return;if(e.isIntersecting){v.currentTime=0;v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{});e.target.querySelector('.rsnd').hidden=false});const id=e.target.dataset.rid,seen=new Set(LS.get('seenRecaps',[]));seen.add(id);LS.set('seenRecaps',[...seen].slice(-300))}else v.pause()}),{threshold:.6});
 function openReels(startId){
  const L=recapList();if(!L.length)return;let i=Math.max(0,L.findIndex(p=>p.id===startId));
@@ -989,6 +991,7 @@ async function doDelete(){
  b.disabled=false;b.textContent=label;delAsk=null;closeS('#delScrim');closeView();await loadAll();
  toast(kind==='all'?'Session deleted.':'Removed for good.');
 }
+setInterval(()=>{if(S.uid&&!$('#recapWrap').hidden&&document.querySelector('.rcap.add.rnow'))renderRecapRow()},1000);
 setInterval(()=>{document.querySelectorAll('[data-recleft]').forEach(el=>{const p=S.posts.find(x=>x.id===el.dataset.recleft);const l=recapLeft(p);if(l>0)el.textContent=fmtClock(l);else{const b=el.closest('.btns');if(b)b.remove()}})},1000);
 function closeView(){const vv=$('#viewMedia video');if(vv){vv.pause();vv.removeAttribute('src');vv.load()}$('#viewMedia').innerHTML='';closeS('#viewScrim')}
 async function finish(){
@@ -1028,6 +1031,7 @@ document.addEventListener('click',async e=>{
  if(e.target.closest('#viewPost')){postLater($('#viewPost').dataset.post);return}
  const del=e.target.closest('[data-del]');if(del){askDelete(del.dataset.del,del.dataset.id);return}
  const pv=e.target.closest('[data-pv]');if(pv){openView(pv.dataset.pv);return}
+ if(e.target.closest('[data-recadd]')){const mo=openRecapPost();if(mo)openRecorder(mo.id);else toast('Lock in and post a verified session. Then you get 5 minutes to record a 60 second recap.',4200);return}
  const rc=e.target.closest('[data-recap]');if(rc){e.preventDefault();closeView();openReels(rc.dataset.recap);return}
  const rec=e.target.closest('[data-rec]');if(rec){openRecorder(rec.dataset.rec);return}
  const urc=e.target.closest('[data-unrecap]');if(urc){removeRecap(urc.dataset.unrecap);return}

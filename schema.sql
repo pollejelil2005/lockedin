@@ -230,3 +230,79 @@ create policy "own profile update" on public.profiles for update to authenticate
   using (auth.uid() = id)
   with check (auth.uid() = id and (avatar_path is null or split_part(avatar_path, '/', 1) = auth.uid()::text));
 notify pgrst, 'reload schema';
+
+-- v8: report + block, auto-hide reported sessions, check-in codes.
+alter table public.posts add column if not exists proof_code text;
+alter table public.posts add column if not exists hidden boolean not null default false;
+
+create table if not exists public.blocks (
+  blocker uuid not null references public.profiles(id) on delete cascade,
+  blocked uuid not null references public.profiles(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (blocker, blocked),
+  check (blocker <> blocked)
+);
+alter table public.blocks enable row level security;
+grant select, insert, delete on public.blocks to authenticated;
+drop policy if exists "see blocks" on public.blocks;
+create policy "see blocks" on public.blocks for select to authenticated using (blocker = auth.uid() or blocked = auth.uid());
+drop policy if exists "add blocks" on public.blocks;
+create policy "add blocks" on public.blocks for insert to authenticated with check (blocker = auth.uid());
+drop policy if exists "remove blocks" on public.blocks;
+create policy "remove blocks" on public.blocks for delete to authenticated using (blocker = auth.uid());
+
+create table if not exists public.reports (
+  id uuid primary key default gen_random_uuid(),
+  reporter uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  target_user uuid not null references public.profiles(id) on delete cascade,
+  post_id uuid references public.posts(id) on delete set null,
+  reason text not null,
+  details text,
+  status text not null default 'open',
+  created_at timestamptz not null default now()
+);
+alter table public.reports enable row level security;
+grant select, insert on public.reports to authenticated;
+drop policy if exists "file reports" on public.reports;
+create policy "file reports" on public.reports for insert to authenticated with check (reporter = auth.uid() and target_user <> auth.uid());
+drop policy if exists "see own reports" on public.reports;
+create policy "see own reports" on public.reports for select to authenticated using (reporter = auth.uid());
+create unique index if not exists reports_once on public.reports (reporter, post_id) where post_id is not null;
+
+-- 3 different people report a session: it gets hidden from everyone but its owner.
+create or replace function public.reports_autohide() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if new.post_id is not null and (select count(distinct reporter) from public.reports where post_id = new.post_id) >= 3 then
+    update public.posts set hidden = true where id = new.post_id;
+  end if;
+  return new;
+end $$;
+drop trigger if exists reports_autohide on public.reports;
+create trigger reports_autohide after insert on public.reports for each row execute function public.reports_autohide();
+
+-- Blocking removes follows both ways and stops new follows.
+create or replace function public.blocks_cleanup() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  delete from public.follows where (follower = new.blocker and following = new.blocked) or (follower = new.blocked and following = new.blocker);
+  return new;
+end $$;
+drop trigger if exists blocks_cleanup on public.blocks;
+create trigger blocks_cleanup after insert on public.blocks for each row execute function public.blocks_cleanup();
+create or replace function public.follows_block_guard() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if exists (select 1 from public.blocks where (blocker = new.following and blocked = new.follower) or (blocker = new.follower and blocked = new.following)) then
+    raise exception 'You can''t follow this account.';
+  end if;
+  return new;
+end $$;
+drop trigger if exists follows_block_guard on public.follows;
+create trigger follows_block_guard before insert on public.follows for each row execute function public.follows_block_guard();
+
+-- Hidden sessions and sessions from people who blocked you are not readable.
+drop policy if exists "posts readable" on public.posts;
+create policy "posts readable" on public.posts for select to authenticated using (
+  posts.user_id = auth.uid() or (posts.posted and not posts.hidden
+    and not exists (select 1 from public.blocks b where b.blocker = posts.user_id and b.blocked = auth.uid())
+    and (not exists (select 1 from public.profiles pr where pr.id = posts.user_id and pr.private)
+      or exists (select 1 from public.follows f where f.follower = auth.uid() and f.following = posts.user_id and f.approved))));
+notify pgrst, 'reload schema';
